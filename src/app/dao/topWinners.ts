@@ -1,11 +1,14 @@
 import fs from 'fs'
-import * as url from 'url'
-import path from 'path'
+// import * as url from 'url'
+// import path from 'path'
 import { TWinnerReq } from '../types/index.js'
 import * as Error from '../errors/index.js'
 
-const dirname = url.fileURLToPath(new URL('.', import.meta.url))
-const pathWinnerMap = path.join(dirname, 'winnerMap.json')
+const storagePath = process.env.STORAGE_PATH ?? '/app/storage'
+const pathWinnerMap = `${storagePath}/winnerMap.json`
+
+// const dirname = url.fileURLToPath(new URL('.', import.meta.url))
+// const pathWinnerMap = path.join(dirname, '../storage/winnerMap.json')
 
 export interface IDaoTopWinners {
     init: () => Promise<Map<string, Array<TWinnerReq>>>

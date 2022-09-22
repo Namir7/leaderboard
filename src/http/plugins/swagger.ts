@@ -6,7 +6,7 @@ export default fp(async fastify => {
         routePrefix: '/docs',
         swagger: {
             info: {
-                title: 'unisender service',
+                title: 'Wins rating service',
                 description: 'Testing the Fastify swagger API',
                 version: '0.1.0',
             },

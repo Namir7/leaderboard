@@ -7,7 +7,6 @@ COPY package-lock.json .
 RUN npm ci
 
 COPY tsconfig.json .
-COPY ./types ./types
 COPY ./src ./src
 
 RUN npm run build

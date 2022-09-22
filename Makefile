@@ -3,7 +3,7 @@ ifeq (setver,$(firstword $(MAKECMDGOALS)))
   $(eval $(ARGS):;@:)
 endif
 
-SERVICE_NAME:=win-analytics
+SERVICE_NAME:=win-event-consumer
 VERSION=$(shell cat version)
 DOCKER_TAG=gitlab.admiralgroup.club:9482/flat/$(SERVICE_NAME):${VERSION}
 
