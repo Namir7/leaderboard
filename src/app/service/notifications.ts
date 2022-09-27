@@ -20,7 +20,13 @@ export class NotificationsService implements INotificationsService {
     async createNotification({ recipients, winner }: { recipients: Array<string>, winner: TWinnerRes }) {
         try {
             await this.channel.assertQueue('notifications.role')
-            const data = JSON.stringify({ role: recipients, payload: winner })
+            const data = JSON.stringify({
+                role: recipients,
+                payload: {
+                    type: 'NEW_WINNER_BY_CURRENCY',
+                    data: winner,
+                },
+            })
             const buffer = Buffer.from(data)
             await this.channel.sendToQueue('notifications.role', buffer)
             console.log('send notifications', recipients, data)

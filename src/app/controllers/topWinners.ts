@@ -30,7 +30,7 @@ export class TopWinersController implements ITopWinnersController {
             switch (error.constructor) {
                 case NotFound:
                     console.log(error.message)
-                    winners = await this.dao.getWinnersByCurrency(currency)
+                    winners = this.dao.getWinnersByCurrency(currency)
                     this.cache.addWinnersByCurrency({ currency, winners })
                     return winners
                 default:

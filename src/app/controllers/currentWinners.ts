@@ -14,8 +14,7 @@ export class CurrentWinnersController implements ICurentWinnersController {
     }
 
     getWinnersByCurrency(currency: string) {
-        const { items } = this.cache.getWinnersByCurrency(currency)
-        return items
+        return this.cache.getWinnersByCurrency(currency)
     }
 
     addWinnerByCurrency({ currency, winner }: { currency: string; winner: TWinnerReq }) {

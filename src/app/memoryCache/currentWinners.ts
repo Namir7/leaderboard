@@ -1,17 +1,12 @@
 import { TWinnerReq } from '../types/index.js'
 
-type TCurrentWinners = {
-    items: Array<TWinnerReq>
-    pointer: number
-}
-
 export interface ICurrentWinnersCache {
     addWinnerByCurrency: ({ currency, winner }: {currency: string, winner: TWinnerReq }) => void
-    getWinnersByCurrency: (currency: string) => TCurrentWinners
+    getWinnersByCurrency: (currency: string) => Array<TWinnerReq>
 }
 
 export class CurrentWinnersCache implements ICurrentWinnersCache {
-    winnersMap: Map<string, TCurrentWinners>
+    winnersMap: Map<string, Array<TWinnerReq>>
     limmit: number
 
     constructor(limmit: number) {
@@ -20,17 +15,16 @@ export class CurrentWinnersCache implements ICurrentWinnersCache {
     }
 
     private setWinnersByCurrency(currency: string) {
-        if (!this.winnersMap.has(currency)) this.winnersMap.set(currency, { items: [], pointer: 0 })
+        if (!this.winnersMap.has(currency)) this.winnersMap.set(currency, [])
     }
 
     addWinnerByCurrency({ currency, winner }: {currency: string, winner: TWinnerReq }) {
         const winners = this.getWinnersByCurrency(currency)
-        if (winners.pointer === this.limmit - 1) winners.pointer = 0
-        winners.items[winners.pointer] = winner
-        winners.pointer += 1
+        winners.unshift(winner)
+        winners.length = this.limmit
     }
 
-    getWinnersByCurrency(currency: string) : TCurrentWinners {
+    getWinnersByCurrency(currency: string) : Array<TWinnerReq> {
         this.setWinnersByCurrency(currency)
         return this.winnersMap.get(currency)
     }
