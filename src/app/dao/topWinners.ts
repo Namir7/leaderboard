@@ -18,7 +18,6 @@ export class DaoTopWinners implements IDaoTopWinners {
     async init() {
         try {
             const winnersData = fs.readFileSync(pathWinnerMap, 'utf8')
-            console.log(winnersData)
             this.winnersMap = new Map(Object.entries(JSON.parse(winnersData)))
         } catch (error) {
             console.log(error)

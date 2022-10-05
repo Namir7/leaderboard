@@ -16,6 +16,7 @@ export type TPlayer = {
 }
 
 export type TGame = {
+    id: string,
     name: string
     imageUrl: string
     provider: string,

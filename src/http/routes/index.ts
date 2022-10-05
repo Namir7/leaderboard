@@ -10,6 +10,7 @@ const Winner = Type.Object({
         avatarUrl: Type.String(),
     }),
     game: Type.Object({
+        id: Type.String(),
         name: Type.String(),
         imageUrl: Type.String(),
         provider: Type.String(),

@@ -98,6 +98,7 @@ export class App implements IApp {
                 avatarUrl: playerInfo.avatarUrl,
             },
             game: {
+                id: gameInfo.id,
                 name: gameInfo.name,
                 imageUrl: gameInfo.imageUrl,
                 provider: gameInfo.provider,
