@@ -1,8 +1,8 @@
 import { TWinnerReq } from '../types/index.js'
 
 export interface ITopWinnersCache {
-    addWinnerByCurrency: ({ currency, winner }: {currency: string, winner: TWinnerReq }) => void
-    addWinnersByCurrency({ currency, winners }: {currency: string, winners: Array<TWinnerReq> })
+    addWinnerByCurrency: ({ currency, winner }: {currency: string, winner: TWinnerReq }) => Boolean
+    addWinnersByCurrency: ({ currency, winners }: {currency: string, winners: Array<TWinnerReq> }) => void
     getWinnersByCurrency: (currency: string) => Array<TWinnerReq>
     checkWinnerInTop: ({ currency, winner }: { currency: string, winner: TWinnerReq }) => boolean
 }
@@ -46,6 +46,7 @@ export class TopWinnersCache implements ITopWinnersCache {
             winnersByCurrency.splice(index, 0, winner)
         }
         this.checkLimmit(winnersByCurrency)
+        return this.checkWinnerInTop({ currency, winner })
     }
 
     addWinnersByCurrency({ currency, winners }: { currency: string; winners: Array<TWinnerReq> }) {
@@ -59,7 +60,7 @@ export class TopWinnersCache implements ITopWinnersCache {
 
     checkWinnerInTop({ currency, winner }: { currency: string, winner: TWinnerReq }) {
         const winnersByCurrency = this.getWinnersByCurrency(currency)
-        const index = winnersByCurrency.findIndex(({ playerId }) => playerId === winner.playerId)
+        const index = winnersByCurrency.findIndex(({ sessionId }) => sessionId === winner.sessionId)
         return index >= 0
     }
 }

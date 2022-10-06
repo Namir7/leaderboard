@@ -9,7 +9,7 @@ export interface ITopWinnersController {
     addWinnerByCurrency: ({ currency, winner }: { currency: string, winner: TWinnerReq }) => void
 }
 
-export class TopWinersController implements ITopWinnersController {
+export class TopWinnersController implements ITopWinnersController {
     private dao: DaoTopWinners
     private cache: ITopWinnersCache
 
@@ -40,9 +40,9 @@ export class TopWinersController implements ITopWinnersController {
     }
 
     async addWinnerByCurrency({ currency, winner }: { currency: string, winner: TWinnerReq }) {
-        this.cache.addWinnerByCurrency({ currency, winner })
-        if (this.cache.checkWinnerInTop({ currency, winner })) {
-            this.dao.changeWinnersByCurrency({ currency, winners: this.cache.getWinnersByCurrency(currency) })
+        const isAdded = this.cache.addWinnerByCurrency({ currency, winner })
+        if (isAdded) {
+            await this.dao.changeWinnersByCurrency({ currency, winners: this.cache.getWinnersByCurrency(currency) })
         }
     }
 }

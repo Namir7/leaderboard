@@ -6,7 +6,7 @@ import httpClient from './app/packages/httpClient/axios.js'
 import { CurrentWinnersController } from './app/controllers/currentWinners.js'
 import { CurrentWinnersCache } from './app/memoryCache/currentWinners.js'
 import { TopWinnersCache } from './app/memoryCache/topWinners.js'
-import { TopWinersController } from './app/controllers/topWinners.js'
+import { TopWinnersController } from './app/controllers/topWinners.js'
 import { DaoTopWinners } from './app/dao/topWinners.js'
 import { PlayersController } from './app/controllers/players.js'
 import { PlayersCache } from './app/memoryCache/players.js'
@@ -38,7 +38,7 @@ const gamesService = new GamesService({ axios: axiosGames })
 const notificationsService = new NotificationsService({ channel: rbChannel, log: pino })
 
 const currentWinnersController = new CurrentWinnersController({ cache: currentWinnersCache })
-const topWinnersController = new TopWinersController({ cache: topWinnersCache, dao: daoTopWinners })
+const topWinnersController = new TopWinnersController({ cache: topWinnersCache, dao: daoTopWinners })
 const playersController = new PlayersController({ service: playersService, cache: playersCache })
 const gamesController = new GamesController({ service: gamesService, cache: gamesCache })
 
