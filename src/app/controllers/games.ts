@@ -16,7 +16,7 @@ export class GamesController implements IGamesController {
     constructor({ service } : { service: IGamesService }) {
         this.service = service
         this.cacheProvidersGames = memoize<string, Array<{ id: string, uuid: string }>>(this.service.getProvidersGames)
-        this.cacheRMGGames = memoize(this.service.getRMGGame)
+        this.cacheRMGGames = memoize<string, TRMGGame>(this.service.getRMGGame)
     }
 
     private async getProviderGame({ provider, uuid } : { provider: string, uuid: string }) {

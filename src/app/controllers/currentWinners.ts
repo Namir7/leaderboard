@@ -1,23 +1,23 @@
-import { ICurrentWinnersCache } from '../memoryCache/currentWinners.js'
+import { ICurrentWinnersService } from '../service/currentWinners.js'
 import { TWinnerReq } from '../types/index.js'
 
-export interface ICurentWinnersController {
+export interface ICurrentWinnersController {
     getWinnersByCurrency: (currency: string) => Array<TWinnerReq>
     addWinnerByCurrency: ({ currency, winner }: { currency: string, winner: TWinnerReq }) => void
 }
 
-export class CurrentWinnersController implements ICurentWinnersController {
-    private cache: ICurrentWinnersCache
+export class CurrentWinnersController implements ICurrentWinnersController {
+    private service: ICurrentWinnersService
 
-    constructor({ cache }: { cache: ICurrentWinnersCache }) {
-        this.cache = cache
+    constructor({ service }: { service: ICurrentWinnersService }) {
+        this.service = service
     }
 
     getWinnersByCurrency(currency: string) {
-        return this.cache.getWinnersByCurrency(currency)
+        return this.service.getWinnersByCurrency(currency)
     }
 
     addWinnerByCurrency({ currency, winner }: { currency: string; winner: TWinnerReq }) {
-        this.cache.addWinnerByCurrency({ currency, winner })
+        this.service.addWinnerByCurrency({ currency, winner })
     }
 }

@@ -1,5 +1,5 @@
 import assert from 'assert'
-import { DaoTopWinners } from '../dao/topWinners.js'
+import { DaoTopWinners } from '../models/topWinners.js'
 import { NotFound } from '../errors/index.js'
 import { ITopWinnersCache } from '../memoryCache/topWinners.js'
 import { TWinnerReq } from '../types/index.js'
@@ -9,7 +9,7 @@ export interface ITopWinnersController {
     addWinnerByCurrency: ({ currency, winner }: { currency: string, winner: TWinnerReq }) => void
 }
 
-export class TopWinersController implements ITopWinnersController {
+export class TopWinnersController implements ITopWinnersController {
     private dao: DaoTopWinners
     private cache: ITopWinnersCache
 
