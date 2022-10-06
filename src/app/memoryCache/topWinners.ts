@@ -9,10 +9,10 @@ export interface ITopWinnersCache {
 
 export class TopWinnersCache implements ITopWinnersCache {
     winnersMap: Map<string, Array<TWinnerReq>>
-    limmit: number
+    limit: number
 
-    constructor({ winnersMap, limmit }: { winnersMap: Map<string, Array<TWinnerReq>>, limmit: number }) {
-        this.limmit = limmit
+    constructor({ winnersMap, limit }: { winnersMap: Map<string, Array<TWinnerReq>>, limit: number }) {
+        this.limit = limit
         this.winnersMap = winnersMap
     }
 
@@ -31,9 +31,9 @@ export class TopWinnersCache implements ITopWinnersCache {
         return { index }
     }
 
-    private checkLimmit(winnersByCurrency: Array<TWinnerReq>) {
-        if (winnersByCurrency.length > this.limmit) {
-            winnersByCurrency.length = this.limmit
+    private checkLimit(winnersByCurrency: Array<TWinnerReq>) {
+        if (winnersByCurrency.length > this.limit) {
+            winnersByCurrency.length = this.limit
         }
     }
 
@@ -45,7 +45,7 @@ export class TopWinnersCache implements ITopWinnersCache {
         } else {
             winnersByCurrency.splice(index, 0, winner)
         }
-        this.checkLimmit(winnersByCurrency)
+        this.checkLimit(winnersByCurrency)
     }
 
     addWinnersByCurrency({ currency, winners }: { currency: string; winners: Array<TWinnerReq> }) {

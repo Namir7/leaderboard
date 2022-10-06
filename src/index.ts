@@ -29,7 +29,7 @@ const daoTopWinners = new DaoTopWinners()
 const winnersMap = await daoTopWinners.init()
 
 const currentWinnersCache = new CurrentWinnersCache(winnersConfig.countCurrentWinners)
-const topWinnersCache = new TopWinnersCache({ winnersMap, limmit: winnersConfig.countTopWinners })
+const topWinnersCache = new TopWinnersCache({ winnersMap, limit: winnersConfig.countTopWinners })
 const playersCache = new PlayersCache()
 const gamesCache = new GamesCache()
 

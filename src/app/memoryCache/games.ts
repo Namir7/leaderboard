@@ -9,11 +9,16 @@ export interface IGamesCache {
     getProviderGame: ({ provider, uuid } : { provider: string, uuid: string }) => TProvidersGame | never
     removeProviderGames: (provider: string) => void
     removeRMGGames: () => void
+
+    has(provider: string, id: string): boolean
+    add(provider: string, id: string, game: TRMGGame): void
+    get(provider: string, id: string): TRMGGame
 }
 
-export class GamesCache {
+export class GamesCache implements IGamesCache {
     private providerGamesMap: Map<string, Array<TProvidersGame>>
     private RMGGames: Array<TRMGGame>
+    private map: Map<string, Map<string, TRMGGame>>
 
     constructor() {
         this.providerGamesMap = new Map()
@@ -48,5 +53,23 @@ export class GamesCache {
 
     removeRMGGames() {
         this.RMGGames = []
+    }
+
+    has(provider: string, id: string): boolean {
+        if (!this.map.has(provider)) {
+            this.map.set(provider, new Map())
+        }
+        return this.map.get(provider).has(id)
+    }
+
+    get(provider: string, id: string): TRMGGame {
+        return this.map.get(provider).get(id)
+    }
+
+    add(provider: string, id: string, game: TRMGGame): void {
+        if (!this.map.has(provider)) {
+            this.map.set(provider, new Map())
+        }
+        this.map.get(provider).set(id, game)
     }
 }

@@ -10,10 +10,10 @@ export interface IWinnersController {
 
 export class WinnersController implements IWinnersController {
     winnersMap: Map<string, Array<TWinnerReq>>
-    private limmitAmountMap: Map<string, number>
+    private limitAmountMap: Map<string, number>
 
-    constructor(limmitAmountMap: Map<string, number>) {
-        this.limmitAmountMap = limmitAmountMap
+    constructor(limitAmountMap: Map<string, number>) {
+        this.limitAmountMap = limitAmountMap
     }
 
     private setWinnersByCurrency(currency: string) {
@@ -32,8 +32,8 @@ export class WinnersController implements IWinnersController {
 
     pickWinnersByCurrency(currency: string) {
         const winners = this.getWinnersByCurrency(currency)
-        const limmit = this.limmitAmountMap.get(currency) ?? 0
-        const publicWinners = winners.filter(({ amount }) => amount >= limmit)
+        const limit = this.limitAmountMap.get(currency) ?? 0
+        const publicWinners = winners.filter(({ amount }) => amount >= limit)
         if (publicWinners.length === 0) {
             const maxWinner = winners.reduce((acc, curr) => (acc.amount > curr.amount ? acc : curr))
             publicWinners.push(maxWinner)

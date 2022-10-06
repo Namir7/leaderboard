@@ -7,11 +7,11 @@ export interface ICurrentWinnersCache {
 
 export class CurrentWinnersCache implements ICurrentWinnersCache {
     winnersMap: Map<string, Array<TWinnerReq>>
-    limmit: number
+    limit: number
 
-    constructor(limmit: number) {
+    constructor(limit: number) {
         this.winnersMap = new Map()
-        this.limmit = limmit
+        this.limit = limit
     }
 
     private setWinnersByCurrency(currency: string) {
@@ -21,7 +21,7 @@ export class CurrentWinnersCache implements ICurrentWinnersCache {
     addWinnerByCurrency({ currency, winner }: {currency: string, winner: TWinnerReq }) {
         const winners = this.getWinnersByCurrency(currency)
         winners.unshift(winner)
-        winners.length = this.limmit
+        winners.length = this.limit
     }
 
     getWinnersByCurrency(currency: string) : Array<TWinnerReq> {

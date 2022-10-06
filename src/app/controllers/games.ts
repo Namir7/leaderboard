@@ -1,57 +1,39 @@
+import assert from 'assert'
 import { NotFound } from '../errors/index.js'
-import { IGamesCache } from '../memoryCache/games.js'
 import { IGamesService } from '../service/games.js'
 import { TRMGGame } from '../types/index.js'
+import { memoize } from '../memoryCache/index.js'
 
 export interface IGamesController {
     getGame: ({ provider, uuid } : { provider: string, uuid: string }) => Promise<TRMGGame>
 }
 
 export class GamesController implements IGamesController {
-    private cache: IGamesCache
+    private cacheProvidersGames
+    private cacheRMGGames
     private service: IGamesService
 
-    constructor({ cache, service } : { cache: IGamesCache, service: IGamesService }) {
-        this.cache = cache
+    constructor({ service } : { service: IGamesService }) {
         this.service = service
+        this.cacheProvidersGames = memoize<string, Array<{ id: string, uuid: string }>>(this.service.getProvidersGames)
+        this.cacheRMGGames = memoize(this.service.getRMGGame)
     }
 
     private async getProviderGame({ provider, uuid } : { provider: string, uuid: string }) {
-        let game
-        try {
-            game = this.cache.getProviderGame({ provider, uuid })
-            return game
-        } catch (error) {
-            let games
-            switch (error.constructor) {
-                case NotFound:
-                    console.log(error.message)
-                    games = await this.service.getProvidersGames(provider)
-                    this.cache.addProviderGames({ provider, games })
-                    game = this.cache.getProviderGame({ provider, uuid })
-                    return game
-                default:
-                    throw error
-            }
+        let games = await this.cacheProvidersGames(provider)
+        let game = games.find(game => game.uuid === uuid)
+        if (!game) {
+            this.cacheProvidersGames = memoize(this.service.getProvidersGames)
+            games = await this.cacheProvidersGames(provider)
+            game = games.find(game => game.uuid === uuid)
+            assert(game, new NotFound('The game was not found in the list of games by provider'))
         }
+        return game
     }
 
     async getGame({ provider, uuid } : { provider: string, uuid: string }) {
         const { id: gameId } = await this.getProviderGame({ provider, uuid })
-        let game
-        try {
-            game = this.cache.getRMGGame(gameId)
-            return game
-        } catch (error) {
-            switch (error.constructor) {
-                case NotFound:
-                    console.log(error.message)
-                    game = await this.service.getRMGGame(gameId)
-                    this.cache.addRMGGame(game)
-                    return game
-                default:
-                    throw error
-            }
-        }
+        const game = await this.cacheRMGGames(gameId)
+        return game
     }
 }

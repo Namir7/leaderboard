@@ -23,6 +23,6 @@ build: Dockerfile version
 public:
 	@echo "Push to gitlab with specified tag version"
 	$(MAKE) build
-	# git tag -a v${VERSION} -m "v${VERSION}"
-	# git push origin refs/tags/v${VERSION}
+	git tag -a v${VERSION} -m "v${VERSION}"
+	git push origin refs/tags/v${VERSION}
 	docker push ${DOCKER_TAG}
