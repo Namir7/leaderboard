@@ -84,6 +84,7 @@ export default async (srv: FastifyInstance) => {
         async handler(req) {
             const { currency } = req.params
             const winners = await app.getCurrentWinnersByCurrency(currency)
+            console.log(winners)
             return winners
         },
     })
