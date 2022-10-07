@@ -21,7 +21,9 @@ export class CurrentWinnersCache implements ICurrentWinnersCache {
     addWinnerByCurrency({ currency, winner }: {currency: string, winner: TWinnerReq }) {
         const winners = this.getWinnersByCurrency(currency)
         winners.unshift(winner)
-        winners.length = this.limmit
+        if (winners.length > this.limmit) {
+            winners.length = this.limmit
+        }
     }
 
     getWinnersByCurrency(currency: string) : Array<TWinnerReq> {
