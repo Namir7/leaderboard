@@ -1,48 +1,66 @@
-import assert from 'assert'
-import { DaoTopWinners } from '../models/topWinners.js'
-import { NotFound } from '../errors/index.js'
-import { ITopWinnersCache } from '../memoryCache/topWinners.js'
+import { TopWinnersModel } from '../models/topWinners.js'
 import { TWinnerReq } from '../types/index.js'
 
 export interface ITopWinnersController {
-    getWinnersByCurrency: (currency: string) => Promise<Array<TWinnerReq>>
-    addWinnerByCurrency: ({ currency, winner }: { currency: string, winner: TWinnerReq }) => void
+    getByCurrency: (currency: string) => Array<TWinnerReq>
+    addByCurrency: ({ currency, winner }: { currency: string, winner: TWinnerReq }) => void
 }
 
 export class TopWinnersController implements ITopWinnersController {
-    private dao: DaoTopWinners
-    private cache: ITopWinnersCache
+    private model: TopWinnersModel
+    private winnersMap: Map<string, Array<TWinnerReq>>
+    private limit: number
 
-    constructor({ dao, cache }: {
-            dao: DaoTopWinners,
-            cache: ITopWinnersCache}) {
-        this.dao = dao
-        this.cache = cache
+    constructor({ model, limit }: {
+        model: TopWinnersModel, limit: number}) {
+        this.model = model
+        this.limit = limit
+        this.winnersMap = this.model.get()
     }
 
-    async getWinnersByCurrency(currency: string) {
-        let winners = []
-        try {
-            winners = this.cache.getWinnersByCurrency(currency)
-            assert(winners.length !== 0, new NotFound('top winners not found in cache'))
-            return winners
-        } catch (error) {
-            switch (error.constructor) {
-                case NotFound:
-                    console.log(error.message)
-                    winners = this.dao.getWinnersByCurrency(currency)
-                    this.cache.addWinnersByCurrency({ currency, winners })
-                    return winners
-                default:
-                    throw error
+    private setByCurrency(currency: string) {
+        if (!this.winnersMap.has(currency)) {
+            this.winnersMap.set(currency, [])
+        }
+    }
+
+    private checkWin({ winner, winnersByCurrency }
+                         : { winner: TWinnerReq, winnersByCurrency: Array<TWinnerReq>}): { index: number } {
+        const index = winnersByCurrency.findIndex(({ amount, timestamp }) => {
+            if (amount === winner.amount) {
+                return timestamp < winner.timestamp
             }
+            return amount < winner.amount
+        })
+        return { index }
+    }
+
+    private checkLimit(winnersByCurrency: Array<TWinnerReq>) {
+        if (winnersByCurrency.length > this.limit) {
+            winnersByCurrency.length = this.limit
         }
     }
 
-    async addWinnerByCurrency({ currency, winner }: { currency: string, winner: TWinnerReq }) {
-        this.cache.addWinnerByCurrency({ currency, winner })
-        if (this.cache.checkWinnerInTop({ currency, winner })) {
-            this.dao.changeWinnersByCurrency({ currency, winners: this.cache.getWinnersByCurrency(currency) })
+    private checkInTop({ currency, winner }: { currency: string, winner: TWinnerReq }) {
+        const winnersByCurrency = this.getByCurrency(currency)
+        const index = winnersByCurrency.findIndex(({ playerId }) => playerId === winner.playerId)
+        if (index >= 0) this.model.update(this.winnersMap)
+    }
+
+    getByCurrency(currency: string) {
+        this.setByCurrency(currency)
+        return this.winnersMap.get(currency)
+    }
+
+    addByCurrency({ currency, winner }: { currency: string, winner: TWinnerReq }) {
+        const winnersByCurrency = this.getByCurrency(currency)
+        const { index } = this.checkWin({ winner, winnersByCurrency })
+        if (index === -1) {
+            winnersByCurrency.push(winner)
+        } else {
+            winnersByCurrency.splice(index, 0, winner)
         }
+        this.checkLimit(winnersByCurrency)
+        this.checkInTop({ currency, winner })
     }
 }

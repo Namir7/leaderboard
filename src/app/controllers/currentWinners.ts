@@ -1,23 +1,45 @@
-import { ICurrentWinnersService } from '../service/currentWinners.js'
 import { TWinnerReq } from '../types/index.js'
 
 export interface ICurrentWinnersController {
-    getWinnersByCurrency: (currency: string) => Array<TWinnerReq>
-    addWinnerByCurrency: ({ currency, winner }: { currency: string, winner: TWinnerReq }) => void
+    getByCurrency: (currency: string) => Array<TWinnerReq>
+    addByCurrency: ({ currency, winner }: { currency: string, winner: TWinnerReq }) => void
 }
 
 export class CurrentWinnersController implements ICurrentWinnersController {
-    private service: ICurrentWinnersService
+    // private service: ICurrentWinnersService
+    //
+    // constructor({ service }: { service: ICurrentWinnersService }) {
+    //     this.service = service
+    // }
+    //
+    // getWinnersByCurrency(currency: string) {
+    //     return this.service.getWinnersByCurrency(currency)
+    // }
+    //
+    // addWinnerByCurrency({ currency, winner }: { currency: string; winner: TWinnerReq }) {
+    //     this.service.addWinnerByCurrency({ currency, winner })
+    // }
 
-    constructor({ service }: { service: ICurrentWinnersService }) {
-        this.service = service
+    winnersMap: Map<string, Array<TWinnerReq>>
+    limit: number
+
+    constructor(limit: number) {
+        this.winnersMap = new Map()
+        this.limit = limit
     }
 
-    getWinnersByCurrency(currency: string) {
-        return this.service.getWinnersByCurrency(currency)
+    private setWinnersByCurrency(currency: string) {
+        if (!this.winnersMap.has(currency)) this.winnersMap.set(currency, [])
     }
 
-    addWinnerByCurrency({ currency, winner }: { currency: string; winner: TWinnerReq }) {
-        this.service.addWinnerByCurrency({ currency, winner })
+    addByCurrency({ currency, winner }: {currency: string, winner: TWinnerReq }) {
+        const winners = this.getByCurrency(currency)
+        winners.unshift(winner)
+        winners.length = this.limit
+    }
+
+    getByCurrency(currency: string) : Array<TWinnerReq> {
+        this.setWinnersByCurrency(currency)
+        return this.winnersMap.get(currency)
     }
 }

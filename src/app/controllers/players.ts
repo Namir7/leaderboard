@@ -1,6 +1,6 @@
 import { IPlayersService } from '../service/players.js'
 import { TRMGPlayer } from '../types/index.js'
-import { memoize } from '../memoryCache/index.js'
+import { memoize } from '../memoryCache/memoize'
 
 export interface IPlayersController {
     getPlayer: (playerId: string) => Promise<TRMGPlayer>

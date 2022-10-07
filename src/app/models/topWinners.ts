@@ -15,37 +15,37 @@ export interface ITopWinnersModel {
 }
 
 export class TopWinnersModel implements ITopWinnersModel {
-    private winnersMap: Map<string, Array<TWinnerReq>>
-
-    async init() {
-        try {
-            const winnersData = fs.readFileSync(pathWinnerMap, 'utf8')
-            this.winnersMap = new Map(Object.entries(JSON.parse(winnersData)))
-        } catch (error) {
-            console.log(error)
-            this.winnersMap = new Map()
-        }
-        return this.winnersMap
-    }
-
-    getWinnersByCurrency(currency: string) {
-        if (!this.winnersMap.has(currency)) this.winnersMap.set(currency, [])
-        return this.winnersMap.get(currency)
-    }
-
-    async changeWinnersByCurrency({ currency, winners }: { currency: string, winners: Array<TWinnerReq> }) {
-        this.winnersMap.set(currency, winners)
-        await this.updateMap(this.winnersMap)
-    }
-
-    async updateMap(data: Map<string, TWinnerReq[]>) {
-        try {
-            fs.writeFileSync(pathWinnerMap, JSON.stringify(Object.fromEntries(data)), 'utf8')
-            this.winnersMap = data
-        } catch (error) {
-            throw new Error.MethodNotAvailable('update Dao Top Winners', error)
-        }
-    }
+    // private winnersMap: Map<string, Array<TWinnerReq>>
+    //
+    // async init() {
+    //     try {
+    //         const winnersData = fs.readFileSync(pathWinnerMap, 'utf8')
+    //         this.winnersMap = new Map(Object.entries(JSON.parse(winnersData)))
+    //     } catch (error) {
+    //         console.log(error)
+    //         this.winnersMap = new Map()
+    //     }
+    //     return this.winnersMap
+    // }
+    //
+    // getWinnersByCurrency(currency: string) {
+    //     if (!this.winnersMap.has(currency)) this.winnersMap.set(currency, [])
+    //     return this.winnersMap.get(currency)
+    // }
+    //
+    // async changeWinnersByCurrency({ currency, winners }: { currency: string, winners: Array<TWinnerReq> }) {
+    //     this.winnersMap.set(currency, winners)
+    //     await this.updateMap(this.winnersMap)
+    // }
+    //
+    // async updateMap(data: Map<string, TWinnerReq[]>) {
+    //     try {
+    //         fs.writeFileSync(pathWinnerMap, JSON.stringify(Object.fromEntries(data)), 'utf8')
+    //         this.winnersMap = data
+    //     } catch (error) {
+    //         throw new Error.MethodNotAvailable('update Dao Top Winners', error)
+    //     }
+    // }
 
     get() {
         try {
@@ -53,7 +53,7 @@ export class TopWinnersModel implements ITopWinnersModel {
             return new Map(Object.entries(JSON.parse(winnersData)))
         } catch (error) {
             console.log(error)
-            this.winnersMap = new Map()
+            return new Map()
         }
     }
 
