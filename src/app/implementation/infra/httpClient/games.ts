@@ -1,12 +1,8 @@
 import assert from 'assert'
 import { Axios } from 'axios'
-import { BadRequest, ServiceNotAvailable } from '../errors/index.js'
-import { TProvidersGame, TProvidersGames, TRMGGame } from '../types/index.js'
-
-export interface IGamesService {
-    getProvidersGames: (name: string) => Promise<Array<TProvidersGame>>
-    getRMGGame: (id: string) => Promise<TRMGGame>
-}
+import { BadRequest, ServiceNotAvailable } from '../../../errors/index.js'
+import { IGamesService } from '../../../interface/infra/httpClient/games.js'
+import { TProvidersGames, TRMGGame } from '../../../types/index.js'
 
 export class GamesService implements IGamesService {
     private axios: Axios

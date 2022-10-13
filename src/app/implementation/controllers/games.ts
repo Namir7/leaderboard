@@ -1,12 +1,9 @@
 import assert from 'assert'
-import { NotFound } from '../errors/index.js'
-import { IGamesService } from '../service/games.js'
-import { TRMGGame } from '../types/index.js'
-import { memoize } from '../memoryCache/memoize'
-
-export interface IGamesController {
-    getGame: ({ provider, uuid } : { provider: string, uuid: string }) => Promise<TRMGGame>
-}
+import { NotFound } from '../../errors/index.js'
+import { IGamesService } from '../../interface/infra/httpClient/games.js'
+import { IGamesController } from '../../interface/controllers/games.js'
+import { TRMGGame } from '../../types/index.js'
+import { memoize } from '../../common/index.js'
 
 export class GamesController implements IGamesController {
     private cacheProvidersGames
@@ -15,8 +12,8 @@ export class GamesController implements IGamesController {
 
     constructor({ service } : { service: IGamesService }) {
         this.service = service
-        this.cacheProvidersGames = memoize<string, Array<{ id: string, uuid: string }>>(this.service.getProvidersGames)
-        this.cacheRMGGames = memoize<string, TRMGGame>(this.service.getRMGGame)
+        this.cacheProvidersGames = memoize<Array<{ id: string, uuid: string }>>(this.service.getProvidersGames.bind(this.service))
+        this.cacheRMGGames = memoize<TRMGGame>(this.service.getRMGGame.bind(this.service))
     }
 
     private async getProviderGame({ provider, uuid } : { provider: string, uuid: string }) {

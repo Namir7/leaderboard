@@ -79,7 +79,7 @@ export default async (srv: FastifyInstance) => {
 
     srv.route<{ Params: CurrencyType }>({
         method: 'GET',
-        url: '/currencyWinnersByCurrency/:currency',
+        url: '/lastWinnersByCurrency/:currency',
         schema: getCurrencyWinnersSchema,
         async handler(req) {
             const { currency } = req.params

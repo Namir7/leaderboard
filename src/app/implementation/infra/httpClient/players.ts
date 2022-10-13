@@ -1,11 +1,8 @@
 import assert from 'assert'
 import { Axios } from 'axios'
-import { BadRequest, ServiceNotAvailable } from '../errors/index.js'
-import { TRMGPlayer } from '../types/index.js'
-
-export interface IPlayersService {
-    getPlayer: (id: string) => Promise<TRMGPlayer>
-}
+import { IPlayersService } from '../../../interface/infra/httpClient/players.js'
+import { BadRequest, ServiceNotAvailable } from '../../../errors/index.js'
+import { TRMGPlayer } from '../../../types/index.js'
 
 export class PlayersService implements IPlayersService {
     private axios: Axios
@@ -16,7 +13,7 @@ export class PlayersService implements IPlayersService {
 
     async getPlayer(id: string) {
         try {
-            const { data } : { data: TRMGPlayer } = await this.axios.get(`/players/${id}`)
+            const { data }: { data: TRMGPlayer } = await this.axios.get(`/players/${id}`)
             assert(data, new BadRequest('id is not available!'))
             return {
                 id,

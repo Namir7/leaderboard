@@ -2,7 +2,7 @@ import { FastifyInstance } from 'fastify'
 import swagger from './plugins/swagger.js'
 import sensible from './plugins/sensible.js'
 import router from './routes/index.js'
-import { App } from '../app/index.js'
+import { App } from '../app/implementation/index.js'
 
 declare module 'fastify' {
     // eslint-disable-next-line no-unused-vars
