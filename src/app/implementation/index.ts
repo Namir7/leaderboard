@@ -1,86 +1,48 @@
 import { obfuscare } from '../common/index.js'
 import { ILastWinnersAggregate } from '../interface/aggredates/lastWinnersAggregate.js'
 import { ITopWinnersAggregate } from '../interface/aggredates/topWinnersAggregate.js'
-import { IGamesController } from '../interface/controllers/games.js'
-import { IPlayersController } from '../interface/controllers/players.js'
 import { INotificationsService } from '../interface/infra/amqpClient/notifications.js'
 import { TWinnerReq } from '../types/index.js'
-import { TopWinnersRepository } from './repository/topWinners.js'
+import { ITopWinnersRepository } from '../interface/repository/topWinners.js'
 import { IApp } from '../interface/index.js'
+import { LastWinnersAggregate } from './aggregates/lastWinnersAggregate.js'
+import { IPlayersClient } from '../interface/infra/httpClient/players.js'
+import { IGamesClient } from '../interface/infra/httpClient/games.js'
 
 export class App implements IApp {
-    // private winnersController: IWinnersController
     private topWinnersAggregate: ITopWinnersAggregate
     private lastWinnersAggregate: ILastWinnersAggregate
-    private playersController: IPlayersController
-    private gamesController: IGamesController
+    private playersClient: IPlayersClient
+    private gamesClient: IGamesClient
     private notificationsService: INotificationsService
-    // private timer: NodeJS.Timer
-    // private timeInterval: number
+    private topWinnersRepository: ITopWinnersRepository
     logger
     constructor({
-        topWinnersAggregate,
-        lastWinnersAggregate,
-        playersController,
-        gamesController,
+        topWinnersRepository,
+        playersClient,
+        gamesClient,
         notificationsService,
         logger,
     } : {
-        // lastWinnersController: ILastWinnersController,
-        // topWinnersController: ITopWinnersController,
-        // winnersController: IWinnersController,
-        topWinnersAggregate: ITopWinnersAggregate,
-        lastWinnersAggregate: ILastWinnersAggregate
-        playersController: IPlayersController,
-        gamesController: IGamesController,
+        topWinnersRepository: ITopWinnersRepository
+        playersClient: IPlayersClient,
+        gamesClient: IGamesClient,
         notificationsService: INotificationsService,
-        // timeInterval: number
         logger
     }) {
-        // this.lastWinnersController = lastWinnersController
-        // this.topWinnersController = topWinnersController
-        // this.winnersController = winnersController
-        this.topWinnersAggregate = topWinnersAggregate
-        this.lastWinnersAggregate = lastWinnersAggregate
-        this.playersController = playersController
-        this.gamesController = gamesController
+        this.topWinnersRepository = topWinnersRepository
+        this.topWinnersAggregate = this.topWinnersRepository.read()
+        this.lastWinnersAggregate = new LastWinnersAggregate()
+        this.playersClient = playersClient
+        this.gamesClient = gamesClient
         this.notificationsService = notificationsService
-        // this.timeInterval = timeInterval
         this.logger = logger
     }
-
-    // ToDo вынести в отдельную сущность
-    // Возможно не понадобится
-    // start
-
-    // newWinnerByCurrency({ currency, winner }: { currency: string; winner: TWinnerReq }) {
-    //     this.winnersController.addWinnerByCurrency({ currency, winner })
-    // }
-
-    // startWatchWinners() {
-    //     this.timer = setInterval(async () => {
-    //         try {
-    //             for (const currency of this.winnersController.winnersMap.keys()) {
-    //                 const publicWinners = this.winnersController.pickWinnersByCurrency(currency)
-    //                 await Promise.all(publicWinners.map(winner => this.addWinnerByCurrency({ currency, winner })))
-    //             }
-    //         } catch (error) {
-    //             this.logger('something wrong')
-    //             clearInterval(this.timer)
-    //         }
-    //     }, this.timeInterval)
-    // }
-
-    // stopWatchWinners() {
-    //     clearInterval(this.timer)
-    // }
-
-    // end
 
     async addWinnerByCurrency({ currency, winner }: { currency: string, winner: TWinnerReq }) {
         this.lastWinnersAggregate.add({ currency, item: winner })
         if (this.topWinnersAggregate.add({ currency, item: winner })) {
-            TopWinnersRepository.save(this.topWinnersAggregate)
+            this.topWinnersRepository.save(this.topWinnersAggregate)
         }
         const winnerInfo = await this.getWinnerInfo(winner)
         this.notificationsService.createNotification({ recipients: ['player', 'guest'], winner: winnerInfo })
@@ -88,8 +50,8 @@ export class App implements IApp {
 
     async getWinnerInfo(winner: TWinnerReq) {
         const { playerId, gameId, provider } = winner
-        const playerInfo = await this.playersController.getPlayer(playerId)
-        const gameInfo = await this.gamesController.getGame({ provider, uuid: gameId })
+        const playerInfo = await this.playersClient.getPlayer(playerId)
+        const gameInfo = await this.gamesClient.getGame({ provider, uuid: gameId })
         const name = obfuscare(playerInfo.nickname) || obfuscare(playerInfo.email) || obfuscare(playerInfo.phone)
         const timestamp = new Date(winner.timestamp).getTime()
         return {

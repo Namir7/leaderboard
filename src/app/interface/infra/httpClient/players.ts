@@ -1,5 +1,5 @@
 import { TRMGPlayer } from '../../../types/index.js'
 
-export interface IPlayersService {
+export interface IPlayersClient {
     getPlayer: (id: string) => Promise<TRMGPlayer>
 }

@@ -1,6 +1,5 @@
-import { TProvidersGame, TRMGGame } from '../../../types/index.js'
+import { TRMGGame } from '../../../types/index.js'
 
-export interface IGamesService {
-    getProvidersGames: (name: string) => Promise<Array<TProvidersGame>>
-    getRMGGame: (id: string) => Promise<TRMGGame>
+export interface IGamesClient {
+   getGame: ({ provider, uuid } : { provider: string, uuid: string }) => Promise<TRMGGame>
 }

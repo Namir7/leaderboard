@@ -1,4 +1,4 @@
-import { Channel } from 'amqplib-as-promised/lib'
+import { Channel } from 'amqplib'
 import { Logger } from 'pino'
 import { INotificationsService } from '../../../interface/infra/amqpClient/notifications.js'
 import { TWinnerRes } from '../../../types/index.js'

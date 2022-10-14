@@ -10,15 +10,10 @@ export const obfuscare = (str: string) : string => {
 interface AsyncCallBack<T> {
      (...args:any): Promise<T>
 }
-// type Wrapper<T> = (cb:AsyncCallBack<T>)=>AsyncCallBack<T>
 
 export const memoize = <T>(fn:AsyncCallBack<T>):AsyncCallBack<T> => {
-    // if (typeof fn !== 'function') {
-    //     throw new TypeError('not a function')
-    // }
     const cache = new Map()
     return async n => {
-        // const n = args[0]
         if (cache.has(n)) {
             const { date, result } = cache.get(n)
             if (Date.now() - 86400000 < date) {

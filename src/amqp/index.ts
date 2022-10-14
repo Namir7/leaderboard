@@ -1,4 +1,4 @@
-import { Channel } from 'amqplib-as-promised'
+import { Channel } from 'amqplib'
 import { IApp } from '../app/interface/index.js'
 import { TWinnerReq } from '../app/types/index.js'
 import { WinnersWorker } from './workers/winners.js'
