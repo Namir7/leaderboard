@@ -1,4 +1,4 @@
-import { ITopWinnersAggregate } from '../aggredates/topWinnersAggregate.js'
+import { ITopWinnersAggregate } from './topWinnersAggregate.js'
 
 export interface ITopWinnersRepository {
     read: () => ITopWinnersAggregate

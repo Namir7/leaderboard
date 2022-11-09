@@ -1,13 +1,13 @@
 import fs from 'fs'
 import { TopWinnersAggregate } from '../aggregates/topWinnersAggregate.js'
 import * as Error from '../../errors/index.js'
-import { ITopWinnersAggregate } from '../../interface/aggredates/topWinnersAggregate.js'
-import { ITopWinnersRepository } from '../../interface/repository/topWinners.js'
+import { ITopWinnersAggregate } from '../../interface/topWinnersAggregate.js'
+import { ITopWinnersRepository } from '../../interface/topWinners.js'
 
 const storagePath = process.env.STORAGE_PATH ?? '/app/storage'
 const pathWinnerMap = `${storagePath}/winnerMap.json`
 
-export class TopWinnersRepository implements ITopWinnersRepository{
+export class TopWinnersRepository implements ITopWinnersRepository {
     read() {
         try {
             const json = fs.readFileSync(pathWinnerMap, 'utf8')

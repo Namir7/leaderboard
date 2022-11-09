@@ -1,4 +1,4 @@
-import { TWinnerReq } from '../../types/index.js'
+import { TWinnerReq } from '../types/index.js'
 
 export interface ILastWinnersAggregate {
     add: ({ currency, item } : { currency: string, item: TWinnerReq }) => void

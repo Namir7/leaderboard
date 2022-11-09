@@ -1,5 +1,5 @@
 import * as opts from './config.js'
-import { App } from './app/implementation/index.js'
+import { App } from './app/index.js'
 import logger from './app/packages/logger/pino.js'
 import server from './http/index.js'
 import httpClient from './app/packages/httpClient/axios.js'

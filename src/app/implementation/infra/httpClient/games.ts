@@ -1,7 +1,7 @@
 import assert from 'assert'
 import { Axios } from 'axios'
 import { BadRequest, ServiceNotAvailable } from '../../../errors/index.js'
-import { IGamesClient } from '../../../interface/infra/httpClient/games.js'
+import { IGamesClient } from '../../../interface/games.js'
 import { TProvidersGames, TRMGGame } from '../../../types/index.js'
 import { memoize } from '../../../common/index.js'
 

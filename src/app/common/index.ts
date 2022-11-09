@@ -1,4 +1,4 @@
-export const obfuscare = (str: string) : string => {
+export const obfuscate = (str: string) : string => {
     const { length } = str
     if (length <= 12) {
         // eslint-disable-next-line max-len

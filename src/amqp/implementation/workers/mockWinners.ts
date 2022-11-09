@@ -1,5 +1,5 @@
-import { IWinnersWorker } from './winners.js'
-import { TWinnerReq } from '../../app/types/index.js'
+import { TWinnerReq } from '../../../app/types/index.js'
+import { IWinnersWorker } from '../../interface/winnersWorker.js'
 
 const generateWinners = (): TWinnerReq => ({
     provider: 'reelmotiongames',

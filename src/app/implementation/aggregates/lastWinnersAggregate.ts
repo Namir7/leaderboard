@@ -1,7 +1,7 @@
 import { winnersConfig } from '../../../config.js'
 import { TWinnerReq } from '../../types/index.js'
 import { LastWinners } from '../entities/lastWinners.js'
-import { ILastWinnersAggregate } from '../../interface/aggredates/lastWinnersAggregate.js'
+import { ILastWinnersAggregate } from '../../interface/lastWinnersAggregate.js'
 import { ILastWinners } from '../../interface/entities/lastWinners.js'
 
 export class LastWinnersAggregate implements ILastWinnersAggregate {

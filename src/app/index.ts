@@ -1,15 +1,14 @@
-import { obfuscare } from '../common/index.js'
-import { ILastWinnersAggregate } from '../interface/aggredates/lastWinnersAggregate.js'
-import { ITopWinnersAggregate } from '../interface/aggredates/topWinnersAggregate.js'
-import { INotificationsService } from '../interface/infra/amqpClient/notifications.js'
-import { TWinnerReq } from '../types/index.js'
-import { ITopWinnersRepository } from '../interface/repository/topWinners.js'
-import { IApp } from '../interface/index.js'
-import { LastWinnersAggregate } from './aggregates/lastWinnersAggregate.js'
-import { IPlayersClient } from '../interface/infra/httpClient/players.js'
-import { IGamesClient } from '../interface/infra/httpClient/games.js'
+import { obfuscate } from './common/index.js'
+import { ILastWinnersAggregate } from './interface/lastWinnersAggregate.js'
+import { ITopWinnersAggregate } from './interface/topWinnersAggregate.js'
+import { INotificationsService } from './interface/notifications.js'
+import { TWinnerReq } from './types/index.js'
+import { ITopWinnersRepository } from './interface/topWinners.js'
+import { LastWinnersAggregate } from './implementation/aggregates/lastWinnersAggregate.js'
+import { IPlayersClient } from './interface/players.js'
+import { IGamesClient } from './interface/games.js'
 
-export class App implements IApp {
+export class App {
     private topWinnersAggregate: ITopWinnersAggregate
     private lastWinnersAggregate: ILastWinnersAggregate
     private playersClient: IPlayersClient
@@ -52,7 +51,7 @@ export class App implements IApp {
         const { playerId, gameId, provider } = winner
         const playerInfo = await this.playersClient.getPlayer(playerId)
         const gameInfo = await this.gamesClient.getGame({ provider, uuid: gameId })
-        const name = obfuscare(playerInfo.nickname) || obfuscare(playerInfo.email) || obfuscare(playerInfo.phone)
+        const name = obfuscate(playerInfo.nickname) || obfuscate(playerInfo.email) || obfuscate(playerInfo.phone)
         const timestamp = new Date(winner.timestamp).getTime()
         return {
             player: {
@@ -76,7 +75,7 @@ export class App implements IApp {
         }
     }
 
-    async getCurrentWinnersByCurrency(currency: string) {
+    async getLastWinnersByCurrency(currency: string) {
         const currentWinners = this.lastWinnersAggregate.getList(currency)
         const currentWinnersInfo = await Promise.all(currentWinners.map(winner => this.getWinnerInfo(winner)))
         return currentWinnersInfo

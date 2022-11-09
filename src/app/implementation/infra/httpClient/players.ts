@@ -1,6 +1,6 @@
 import assert from 'assert'
 import { Axios } from 'axios'
-import { IPlayersClient } from '../../../interface/infra/httpClient/players.js'
+import { IPlayersClient } from '../../../interface/players.js'
 import { BadRequest, ServiceNotAvailable } from '../../../errors/index.js'
 import { TRMGPlayer } from '../../../types/index.js'
 import { memoize } from '../../../common/index.js'

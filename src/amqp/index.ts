@@ -1,11 +1,11 @@
 import { Channel } from 'amqplib'
-import { IApp } from '../app/interface/index.js'
 import { TWinnerReq } from '../app/types/index.js'
-import { WinnersWorker } from './workers/winners.js'
 import { mode } from '../config.js'
-import { MockWinnersWorker } from './workers/mockWinners.js'
+import { MockWinnersWorker } from './implementation/workers/mockWinners.js'
+import { WinnersWorker } from './implementation/workers/winners.js'
+import type { App } from '../app/index.js'
 
-export default async ({ channel, app }: { channel: Channel, app: IApp }) => {
+export default async ({ channel, app }: { channel: Channel, app: App }) => {
     let winnersWorker
     switch (mode) {
         case 'prod':
