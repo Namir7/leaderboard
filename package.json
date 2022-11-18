@@ -14,7 +14,6 @@
   "author": "Ganbarov",
   "license": "ISC",
   "dependencies": {
-    "@fastify/sensible": "^4.1.0",
     "@fastify/swagger": "^7.4.0",
     "@fastify/type-provider-typebox": "^2.1.0",
     "@sinclair/typebox": "^0.24.20",

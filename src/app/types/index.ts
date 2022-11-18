@@ -9,6 +9,17 @@ export type TWinnerReq = {
     timestamp: Date
 }
 
+export type TWinnerLocal = {
+    provider: string,
+    gameId: string
+    playerId: string
+    amount: number,
+    currency: string
+    sessionId: string
+    transactionId: string
+    timestamp: Date
+}
+
 export type TPlayer = {
     id: string
     avatarUrl: string

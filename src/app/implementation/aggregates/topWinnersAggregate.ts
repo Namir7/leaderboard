@@ -2,11 +2,10 @@ import { winnersConfig } from '../../../config.js'
 import { TWinnerReq } from '../../types/index.js'
 import { TopWinners } from '../entities/topWinners.js'
 import { ITopWinnersAggregate } from '../../interface/topWinnersAggregate.js'
-import { ITopWinners } from '../../interface/entities/topWinners.js'
 
 export class TopWinnersAggregate implements ITopWinnersAggregate {
     maxLength: number
-    winnersMap: Map<string, ITopWinners>
+    winnersMap: Map<string, TopWinners>
 
     constructor() {
         this.maxLength = winnersConfig.countTopWinners

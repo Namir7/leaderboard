@@ -1,15 +1,14 @@
-import { TWinnerReq } from '../../types/index.js'
-import { ITopWinners } from '../../interface/entities/topWinners.js'
+import { TWinnerLocal } from '../../types/index.js'
 
-export class TopWinners implements ITopWinners {
-    items: Array<TWinnerReq>
+export class TopWinners {
+    items: Array<TWinnerLocal>
     maxLength: number
     constructor({ maxLength = 7 }) {
         this.maxLength = maxLength
         this.items = []
     }
 
-    add(item: TWinnerReq) {
+    add(item: TWinnerLocal) {
         const index = this.items.findIndex(entry => Number(entry.amount) < Number(item.amount) || (
             Number(entry.amount) === Number(item.amount)
                     && entry.timestamp < item.timestamp

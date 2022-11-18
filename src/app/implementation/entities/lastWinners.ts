@@ -1,15 +1,14 @@
-import { TWinnerReq } from '../../types/index.js'
-import { ILastWinners } from '../../interface/entities/lastWinners.js'
+import { TWinnerLocal } from '../../types/index.js'
 
-export class LastWinners implements ILastWinners {
-    items: Array<TWinnerReq>
+export class LastWinners {
+    items: Array<TWinnerLocal>
     maxLength: number
     constructor({ maxLength = 7 }) {
         this.maxLength = maxLength
         this.items = []
     }
 
-    add(item: TWinnerReq) {
+    add(item: TWinnerLocal) {
         this.items.unshift(item)
         if (this.items.length > this.maxLength) {
             this.items.length = this.maxLength

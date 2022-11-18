@@ -1,8 +1,8 @@
 import fs from 'fs'
-import { TopWinnersAggregate } from '../aggregates/topWinnersAggregate.js'
-import * as Error from '../../errors/index.js'
-import { ITopWinnersAggregate } from '../../interface/topWinnersAggregate.js'
-import { ITopWinnersRepository } from '../../interface/topWinners.js'
+import { TopWinnersAggregate } from '../../aggregates/topWinnersAggregate.js'
+import * as Error from '../../../errors/index.js'
+import { ITopWinnersAggregate } from '../../../interface/topWinnersAggregate.js'
+import { ITopWinnersRepository } from '../../../interface/topWinners.js'
 
 const storagePath = process.env.STORAGE_PATH ?? '/app/storage'
 const pathWinnerMap = `${storagePath}/winnerMap.json`
