@@ -4,9 +4,10 @@ import { mode } from '../config.js'
 import { MockWinnersWorker } from './implementation/workers/mockWinners.js'
 import { WinnersWorker } from './implementation/workers/winners.js'
 import type { App } from '../app/index.js'
+import { IWinnersWorker } from './interface/winnersWorker.js'
 
 export default async ({ channel, app }: { channel: Channel, app: App }) => {
-    let winnersWorker
+    let winnersWorker: IWinnersWorker
     switch (mode) {
         case 'prod':
             winnersWorker = new WinnersWorker({ channel, logger: app.logger })

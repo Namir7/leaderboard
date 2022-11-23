@@ -3,14 +3,14 @@ import { App } from './app/index.js'
 import logger from './app/packages/logger/pino.js'
 import server from './http/index.js'
 import httpClient from './app/packages/httpClient/axios.js'
-import { TopWinnersRepository } from './app/implementation/infra/repository/topWinners.js'
+// import { TopWinnersRepository } from './app/implementation/infra/repository/topWinners.js'
 import { PlayersClient } from './app/implementation/infra/httpClient/players.js'
 import { GamesClient } from './app/implementation/infra/httpClient/games.js'
 import { NotificationsService } from './app/implementation/infra/amqpClient/notifications.js'
 import rabbitMq from './app/packages/messageBroker/rabbitMq.js'
 import amqp from './amqp/index.js'
 
-const { http: httpOpts, rb: rbOpts, gameServiceConfig, userServiceConfig, logLevel } = opts
+const { http: httpOpts, rb: rbOpts, gameServiceConfig, userServiceConfig, logLevel, storagePath, winnersConfig } = opts
 const pino = logger({ logLevel })
 
 const axiosGames = httpClient(gameServiceConfig)
@@ -21,14 +21,18 @@ const playersClient = new PlayersClient({ axios: axiosUsers })
 const gamesClient = new GamesClient({ axios: axiosGames })
 const notificationsService = new NotificationsService({ channel: rbChannel, log: pino })
 
-const topWinnersRepository = new TopWinnersRepository()
+// const topWinnersRepository = new TopWinnersRepository()
 
 const app = new App({
-    topWinnersRepository,
+    // topWinnersRepository,
     playersClient,
     gamesClient,
     notificationsService,
     logger: pino,
+    config: {
+        storagePath,
+        winnersConfig,
+    },
 })
 
 try {

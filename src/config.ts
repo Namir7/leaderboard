@@ -1,7 +1,7 @@
 export const logLevel = process.env.LOG_LEVEL ?? 'warn'
 
 export const mode = process.env.NODE_ENV ?? 'dev'
-
+export const storagePath = process.env.STORAGE_PATH ?? '/app/storage'
 export const http = {
     port: Number(process.env.HTTP_PORT ?? 80),
     host: process.env.HTTP_HOST ?? '127.0.0.1',

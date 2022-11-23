@@ -71,3 +71,11 @@ export type TRMGPlayer = {
     phone: string
     avatarUrl: string
 }
+
+export type TTopWin = {amount: number, timestamp: Date}
+
+export function staticDecorator<T>() {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    return (constructor: T) => {
+    }
+}
