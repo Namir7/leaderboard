@@ -1,23 +1,26 @@
 import { Channel } from 'amqplib'
 import { Logger } from 'pino'
-import { winnersConfig } from '../../../config.js'
-import { IWinnersWorker } from '../../interface/winnersWorker.js'
+import type { IWinnersWorker } from '../../interface/winnersWorker.js'
+import { TWinnersConfig } from '../../../app/types/index.js'
 
 export class WinnersWorker implements IWinnersWorker {
     channel: Channel
     logger: Logger
+    private winnersConfig: TWinnersConfig
 
-    constructor({ channel, logger }: {
+    constructor({ channel, logger, winnersConfig }: {
         channel: Channel,
-        logger: Logger }) {
+        logger: Logger
+        winnersConfig: TWinnersConfig}) {
         this.channel = channel
         this.logger = logger
+        this.winnersConfig = winnersConfig
     }
 
     async onSendWinners(handler: Function) {
         try {
-            await this.channel.assertQueue(winnersConfig.queue, { durable: true })
-            await this.channel.consume(winnersConfig.queue, async ({ content }) => {
+            await this.channel.assertQueue(this.winnersConfig.queue, { durable: true })
+            await this.channel.consume(this.winnersConfig.queue, async ({ content }) => {
                 const data = JSON.parse(content.toString())
                 handler(data)
             }, { noAck: true })

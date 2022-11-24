@@ -1,6 +1,6 @@
 import fs from 'fs'
 import * as Error from '../../../errors/index.js'
-import { ICountersRepository } from '../../../interface/topWinners.js'
+import type { ICountersRepository } from '../../../interface/topWinners.js'
 
 export class FileRepository implements ICountersRepository {
     private readonly filePath: string

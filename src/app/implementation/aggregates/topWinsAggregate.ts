@@ -1,6 +1,6 @@
-import { ITopWinsAggregate } from '../../interface/topWinsAggregate.js'
-import { TTopWin, TWinnerLocal } from '../../types/index.js'
-import { ICountersRepository } from '../../interface/topWinners.js'
+import type { ITopWinsAggregate } from '../../interface/topWinsAggregate.js'
+import type { TTopWin, TWinnerLocal } from '../../types/index.js'
+import type { ICountersRepository } from '../../interface/topWinners.js'
 
 export class TopWinsAggregate implements ITopWinsAggregate {
     winsMap: Map<string, TTopWin>
@@ -46,6 +46,5 @@ export class TopWinsAggregate implements ITopWinsAggregate {
         for (const currency in object) {
             this.add({ currency, item: object[currency] })
         }
-        // console.log(object)
     }
 }

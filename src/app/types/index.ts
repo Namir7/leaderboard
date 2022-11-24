@@ -79,3 +79,14 @@ export function staticDecorator<T>() {
     return (constructor: T) => {
     }
 }
+
+export type TOnSendWinnersCallback = (winner: TWinnerReq) => Promise<void>
+
+export type TWinnersConfig = {
+    RUB: { amount: number},
+    time: number,
+    countTopWinners: number,
+    countCurrentWinners: number
+    queue: string
+
+}

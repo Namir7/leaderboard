@@ -1,7 +1,7 @@
 import type { TWinnerReq } from '../../types/index.js'
 import { TopWinners } from '../entities/topWinners.js'
 import type { ITopWinnersAggregate } from '../../interface/topWinnersAggregate.js'
-import { ICountersRepository } from '../../interface/topWinners.js'
+import type { ICountersRepository } from '../../interface/topWinners.js'
 
 export class TopWinnersAggregate implements ITopWinnersAggregate {
     maxLength: number

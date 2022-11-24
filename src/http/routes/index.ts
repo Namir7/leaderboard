@@ -1,5 +1,5 @@
-import { FastifyInstance } from 'fastify'
-import { TCurrency } from '../schemas/types/currency.js'
+import type { FastifyInstance } from 'fastify'
+import type { TCurrency } from '../schemas/types/currency.js'
 import { getTopWinners, getLastWinners } from '../schemas/winners.js'
 
 export default async (srv: FastifyInstance) => {

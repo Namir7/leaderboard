@@ -1,3 +1,5 @@
+import { TWinnersConfig } from './app/types/index.js'
+
 export const logLevel = process.env.LOG_LEVEL ?? 'warn'
 
 export const mode = process.env.NODE_ENV ?? 'dev'
@@ -24,7 +26,7 @@ export const rb = {
     password: process.env.RB_PASSWORD,
 }
 
-export const winnersConfig = {
+export const winnersConfig: TWinnersConfig = {
     RUB: { amount: Number(process.env.LIMIT_AMOUNT_RUB ?? 300) },
     time: Number(process.env.LIMIT_TIME ?? 5000),
     countTopWinners: Number(process.env.COUNT_TOP_WINNERS ?? 7),

@@ -38,7 +38,7 @@ const app = new App({
 try {
     const srv = await server(app)
     await srv.listen(httpOpts)
-    await amqp({ channel: rbChannel, app })
+    await amqp({ channel: rbChannel, app, winnersConfig })
     app.logger.info(`http-server listening on port ${httpOpts.port}`)
 } catch (err) {
     app.logger.fatal(err)
