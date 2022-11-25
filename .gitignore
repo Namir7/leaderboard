@@ -68,3 +68,4 @@ profile*
 /pgdata
 /pgdata-test
 /test.http
+/http_requests/

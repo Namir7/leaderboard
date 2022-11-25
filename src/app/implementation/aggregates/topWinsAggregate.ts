@@ -33,7 +33,12 @@ export class TopWinsAggregate implements ITopWinsAggregate {
     }
 
     get(currency: string): TTopWin {
-        return this.winsMap.get(currency)
+        const topWin = this.winsMap.get(currency)
+        return topWin ?? { amount: 0, timestamp: new Date() }
+    }
+
+    getAll() {
+        return Object.fromEntries(this.winsMap)
     }
 
     toJSON(): string {

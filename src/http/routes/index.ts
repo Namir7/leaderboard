@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import type { TCurrency } from '../schemas/types/currency.js'
-import { getTopWinners, getLastWinners } from '../schemas/winners.js'
+import { getTopWinners, getLastWinners, getTopWinsSchema } from '../schemas/winners.js'
 
 export default async (srv: FastifyInstance) => {
     const { app } = srv
@@ -24,6 +24,15 @@ export default async (srv: FastifyInstance) => {
             const { currency } = req.params
             const winners = await app.getLastWinnersByCurrency(currency)
             return winners
+        },
+    })
+
+    srv.route({
+        method: 'GET',
+        url: '/topWins',
+        schema: getTopWinsSchema,
+        async handler() {
+            return app.getTopWins()
         },
     })
 }

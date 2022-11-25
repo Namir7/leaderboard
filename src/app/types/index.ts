@@ -1,3 +1,5 @@
+import { Static, Type } from '@sinclair/typebox'
+
 export type TWinnerReq = {
     provider: string,
     gameId: string
@@ -72,13 +74,11 @@ export type TRMGPlayer = {
     avatarUrl: string
 }
 
-export type TTopWin = {amount: number, timestamp: Date}
-
-export function staticDecorator<T>() {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    return (constructor: T) => {
-    }
-}
+export const TopWin = Type.Object({
+    amount: Type.Number(),
+    timestamp: Type.Union([Type.Date(), Type.String()]),
+})
+export type TTopWin = Static<typeof TopWin>
 
 export type TOnSendWinnersCallback = (winner: TWinnerReq) => Promise<void>
 

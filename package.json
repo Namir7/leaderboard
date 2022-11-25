@@ -16,7 +16,7 @@
   "dependencies": {
     "@fastify/swagger": "^7.4.0",
     "@fastify/type-provider-typebox": "^2.1.0",
-    "@sinclair/typebox": "^0.24.20",
+    "@sinclair/typebox": "^0.25.9",
     "amqplib": "^0.10.3",
     "axios": "^0.27.2",
     "fastify": "^4.5.2",

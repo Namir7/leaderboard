@@ -104,4 +104,8 @@ export class App {
         const topWinnersInfo = await Promise.all(topWinners.map(winner => this.getWinnerInfo(winner)))
         return topWinnersInfo
     }
+
+    async getTopWins() {
+        return this.topWinsAggregate.getAll()
+    }
 }
