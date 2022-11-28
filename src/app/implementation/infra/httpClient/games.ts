@@ -1,8 +1,8 @@
 import assert from 'assert'
 import { Axios } from 'axios'
 import { BadRequest, ServiceNotAvailable } from '../../../errors/index.js'
-import { IGamesClient } from '../../../interface/games.js'
-import { TProvidersGames, TRMGGame } from '../../../types/index.js'
+import type { IGamesClient } from '../../../interface/games.js'
+import type { TProvidersGames, TRMGGame } from '../../../types/index.js'
 import { memoize } from '../../../common/index.js'
 
 export class GamesClient implements IGamesClient {

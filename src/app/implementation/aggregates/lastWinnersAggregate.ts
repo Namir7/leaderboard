@@ -1,7 +1,7 @@
 import { winnersConfig } from '../../../config.js'
-import { TWinnerReq } from '../../types/index.js'
+import type { TWinnerReq } from '../../types/index.js'
 import { LastWinners } from '../entities/lastWinners.js'
-import { ILastWinnersAggregate } from '../../interface/lastWinnersAggregate.js'
+import type { ILastWinnersAggregate } from '../../interface/lastWinnersAggregate.js'
 
 export class LastWinnersAggregate implements ILastWinnersAggregate {
     maxLength: number

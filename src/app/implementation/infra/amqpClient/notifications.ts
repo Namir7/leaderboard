@@ -1,7 +1,7 @@
 import { Channel } from 'amqplib'
 import { Logger } from 'pino'
-import { INotificationsService } from '../../../interface/notifications.js'
-import { TWinnerRes } from '../../../types/index.js'
+import type { INotificationsService } from '../../../interface/notifications.js'
+import type { TWinnerRes } from '../../../types/index.js'
 
 export class NotificationsService implements INotificationsService {
     private channel: Channel

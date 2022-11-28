@@ -1,5 +1,6 @@
-import { TWinnerReq } from '../../../app/types/index.js'
-import { IWinnersWorker } from '../../interface/winnersWorker.js'
+import type { TWinnerReq } from '../../../app/types/index.js'
+import type { IWinnersWorker } from '../../interface/winnersWorker.js'
+import { TOnSendWinnersCallback } from '../../../app/types/index.js'
 
 const generateWinners = (): TWinnerReq => ({
     provider: 'reelmotiongames',
@@ -13,7 +14,7 @@ const generateWinners = (): TWinnerReq => ({
 })
 
 export class MockWinnersWorker implements IWinnersWorker {
-    async onSendWinners(handler: Function) {
+    async onSendWinners(handler: TOnSendWinnersCallback) {
         setInterval(() => {
             handler(generateWinners())
         }, Math.floor(3000))

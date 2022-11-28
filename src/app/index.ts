@@ -1,12 +1,15 @@
 import { obfuscate } from './common/index.js'
-import { ILastWinnersAggregate } from './interface/lastWinnersAggregate.js'
-import { ITopWinnersAggregate } from './interface/topWinnersAggregate.js'
-import { INotificationsService } from './interface/notifications.js'
-import { TWinnerReq } from './types/index.js'
-import { ITopWinnersRepository } from './interface/topWinners.js'
+import type { ILastWinnersAggregate } from './interface/lastWinnersAggregate.js'
+import type { ITopWinnersAggregate } from './interface/topWinnersAggregate.js'
+import type { INotificationsService } from './interface/notifications.js'
+import type { TWinnerReq } from './types/index.js'
 import { LastWinnersAggregate } from './implementation/aggregates/lastWinnersAggregate.js'
-import { IPlayersClient } from './interface/players.js'
-import { IGamesClient } from './interface/games.js'
+import type { IPlayersClient } from './interface/players.js'
+import type { IGamesClient } from './interface/games.js'
+import { TopWinsAggregate } from './implementation/aggregates/topWinsAggregate.js'
+import type { ITopWinsAggregate } from './interface/topWinsAggregate.js'
+import { FileRepository } from './implementation/infra/repository/file.js'
+import { TopWinnersAggregate } from './implementation/aggregates/topWinnersAggregate.js'
 
 export class App {
     private topWinnersAggregate: ITopWinnersAggregate
@@ -14,23 +17,39 @@ export class App {
     private playersClient: IPlayersClient
     private gamesClient: IGamesClient
     private notificationsService: INotificationsService
-    private topWinnersRepository: ITopWinnersRepository
     logger
+    private topWinsAggregate: ITopWinsAggregate
     constructor({
-        topWinnersRepository,
+        // topWinnersRepository,
         playersClient,
         gamesClient,
         notificationsService,
         logger,
+        config,
     } : {
-        topWinnersRepository: ITopWinnersRepository
         playersClient: IPlayersClient,
         gamesClient: IGamesClient,
         notificationsService: INotificationsService,
-        logger
+        logger,
+        config
     }) {
-        this.topWinnersRepository = topWinnersRepository
-        this.topWinnersAggregate = this.topWinnersRepository.read()
+        this.topWinnersAggregate = new TopWinnersAggregate({
+            winnersConfig: config.winnersConfig,
+            repository: new FileRepository({
+                storagePath: config.storagePath,
+                fileName: 'winnerMap.json',
+            }),
+        })
+        this.topWinnersAggregate.fromJSON()
+
+        this.topWinsAggregate = new TopWinsAggregate({
+            repository: new FileRepository({
+                storagePath: config.storagePath,
+                fileName: 'winsMap.json',
+            }),
+        })
+        this.topWinsAggregate.fromJSON()
+
         this.lastWinnersAggregate = new LastWinnersAggregate()
         this.playersClient = playersClient
         this.gamesClient = gamesClient
@@ -40,9 +59,8 @@ export class App {
 
     async addWinnerByCurrency({ currency, winner }: { currency: string, winner: TWinnerReq }) {
         this.lastWinnersAggregate.add({ currency, item: winner })
-        if (this.topWinnersAggregate.add({ currency, item: winner })) {
-            this.topWinnersRepository.save(this.topWinnersAggregate)
-        }
+        this.topWinnersAggregate.add({ currency, item: winner })
+        this.topWinsAggregate.add({ currency, item: winner })
         const winnerInfo = await this.getWinnerInfo(winner)
         this.notificationsService.createNotification({ recipients: ['player', 'guest'], winner: winnerInfo })
     }
@@ -85,5 +103,9 @@ export class App {
         const topWinners = this.topWinnersAggregate.getList(currency)
         const topWinnersInfo = await Promise.all(topWinners.map(winner => this.getWinnerInfo(winner)))
         return topWinnersInfo
+    }
+
+    async getTopWins() {
+        return this.topWinsAggregate.getAll()
     }
 }
