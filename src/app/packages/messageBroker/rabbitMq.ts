@@ -1,7 +1,7 @@
-import { Connection, Channel } from 'amqplib-as-promised'
+import ampq, { Channel } from 'amqplib'
 
-export default async ({ AMQP_URL }): Promise<Channel> => {
-    const connection = new Connection(AMQP_URL)
-    await connection.init()
+export default async ({ username, password, host, port }): Promise<Channel> => {
+    const AMQP_URL = `amqp://${username}:${password}@${host}:${port}`
+    const connection = await ampq.connect(AMQP_URL)
     return connection.createChannel()
 }

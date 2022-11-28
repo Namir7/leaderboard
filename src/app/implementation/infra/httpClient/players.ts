@@ -1,22 +1,22 @@
 import assert from 'assert'
 import { Axios } from 'axios'
-import { BadRequest, ServiceNotAvailable } from '../errors/index.js'
-import { TRMGPlayer } from '../types/index.js'
+import type { IPlayersClient } from '../../../interface/players.js'
+import { BadRequest, ServiceNotAvailable } from '../../../errors/index.js'
+import type { TRMGPlayer } from '../../../types/index.js'
+import { memoize } from '../../../common/index.js'
 
-export interface IPlayersService {
-    getPlayer: (id: string) => Promise<TRMGPlayer>
-}
-
-export class PlayersService implements IPlayersService {
+export class PlayersClient implements IPlayersClient {
     private axios: Axios
+    private cache
 
     constructor({ axios }: { axios: Axios }) {
         this.axios = axios
+        this.cache = memoize<TRMGPlayer>(this.fetchPlayer.bind(this))
     }
 
-    async getPlayer(id: string) {
+    private async fetchPlayer(id: string) {
         try {
-            const { data } : { data: TRMGPlayer } = await this.axios.get(`/players/${id}`)
+            const { data }: { data: TRMGPlayer } = await this.axios.get(`/players/${id}`)
             assert(data, new BadRequest('id is not available!'))
             return {
                 id,
@@ -35,5 +35,9 @@ export class PlayersService implements IPlayersService {
                     throw new ServiceNotAvailable('players')
             }
         }
+    }
+
+    async getPlayer(id: string) {
+        return this.cache(id)
     }
 }

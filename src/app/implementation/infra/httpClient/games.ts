@@ -1,21 +1,20 @@
 import assert from 'assert'
 import { Axios } from 'axios'
-import { BadRequest, ServiceNotAvailable } from '../errors/index.js'
-import { TProvidersGame, TProvidersGames, TRMGGame } from '../types/index.js'
+import { BadRequest, ServiceNotAvailable } from '../../../errors/index.js'
+import type { IGamesClient } from '../../../interface/games.js'
+import type { TProvidersGames, TRMGGame } from '../../../types/index.js'
+import { memoize } from '../../../common/index.js'
 
-export interface IGamesService {
-    getProvidersGames: (name: string) => Promise<Array<TProvidersGame>>
-    getRMGGame: (id: string) => Promise<TRMGGame>
-}
-
-export class GamesService implements IGamesService {
+export class GamesClient implements IGamesClient {
     private axios: Axios
+    private cache
 
     constructor({ axios }: { axios: Axios }) {
         this.axios = axios
+        this.cache = memoize<TRMGGame>(this.memoizeGetGame.bind(this))
     }
 
-    async getProvidersGames(name: string) {
+    private async fetchProvidersGame(name: string) {
         try {
             const { data } : { data: TProvidersGames } = await this.axios.get(`/provider/${name}/games`)
             assert(data.total !== 0, new BadRequest('provider is not available!'))
@@ -34,7 +33,7 @@ export class GamesService implements IGamesService {
         }
     }
 
-    async getRMGGame(id: string) {
+    private async fetchRMGGame(id: string) {
         try {
             const { data } : { data: TRMGGame } = await this.axios.get(`/games/${id}`)
             assert(data, new BadRequest('id is not available!'))
@@ -53,5 +52,17 @@ export class GamesService implements IGamesService {
                     throw new ServiceNotAvailable('games')
             }
         }
+    }
+
+    private async memoizeGetGame(code: string) {
+        const [provider, uuid] = code.split(':')
+        const games = await this.fetchProvidersGame(provider)
+        const { id: gameId } = games.find(game => game.uuid === uuid)
+        const game = await this.fetchRMGGame(gameId)
+        return game
+    }
+
+    async getGame({ provider, uuid } : { provider: string, uuid: string }) {
+        return this.cache(`${provider}:${uuid}`)
     }
 }

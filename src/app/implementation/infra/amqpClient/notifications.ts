@@ -1,10 +1,7 @@
-import { Channel } from 'amqplib-as-promised/lib'
+import { Channel } from 'amqplib'
 import { Logger } from 'pino'
-import { TWinnerRes } from '../types'
-
-export interface INotificationsService {
-    createNotification: ({ recipients, winner }: { recipients: Array<string>, winner: TWinnerRes }) => void
-}
+import type { INotificationsService } from '../../../interface/notifications.js'
+import type { TWinnerRes } from '../../../types/index.js'
 
 export class NotificationsService implements INotificationsService {
     private channel: Channel

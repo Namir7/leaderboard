@@ -1,8 +1,8 @@
 import { FastifyInstance } from 'fastify'
 import swagger from './plugins/swagger.js'
-import sensible from './plugins/sensible.js'
 import router from './routes/index.js'
 import { App } from '../app/index.js'
+import { errorHandler } from './plugins/errorHandler.js'
 
 declare module 'fastify' {
     // eslint-disable-next-line no-unused-vars
@@ -13,7 +13,7 @@ declare module 'fastify' {
 
 export default async (instance:FastifyInstance, opts:{ app: App }) => {
     instance.decorate('app', opts.app)
-    await instance.register(sensible)
+    await instance.setErrorHandler(errorHandler)
     await instance.register(swagger)
     await instance.register(async srv => {
         await srv.register(router, { prefix: '/' })
