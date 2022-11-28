@@ -16,8 +16,7 @@ export default async ({ channel, app, winnersConfig }: { channel: Channel, app: 
             winnersWorker = new MockWinnersWorker()
     }
     await winnersWorker.onSendWinners(async (winner: TWinnerReq) => {
-        const { currency, amount } = winner
-        if (typeof amount === 'string') winner.amount = parseFloat(amount)
+        const { currency } = winner
         await app.addWinnerByCurrency({ currency, winner })
     })
 }
