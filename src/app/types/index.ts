@@ -1,3 +1,5 @@
+import { Static, Type } from '@sinclair/typebox'
+
 export type TWinnerReq = {
     provider: string,
     gameId: string
@@ -70,4 +72,21 @@ export type TRMGPlayer = {
     email: string
     phone: string
     avatarUrl: string
+}
+
+export const TopWin = Type.Object({
+    amount: Type.Number(),
+    timestamp: Type.Union([Type.Date(), Type.String()]),
+})
+export type TTopWin = Static<typeof TopWin>
+
+export type TOnSendWinnersCallback = (winner: TWinnerReq) => Promise<void>
+
+export type TWinnersConfig = {
+    RUB: { amount: number},
+    time: number,
+    countTopWinners: number,
+    countCurrentWinners: number
+    queue: string
+
 }

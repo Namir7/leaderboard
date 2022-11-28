@@ -1,5 +1,7 @@
+import { Type } from '@sinclair/typebox'
 import { Currency } from './types/currency.js'
 import { Winners } from './types/winners.js'
+import { TopWin } from '../../app/types/index.js'
 
 export const getTopWinners = {
     description: 'Get top winners by currency',
@@ -35,4 +37,10 @@ export const getLastWinners = {
             ...Winners,
         },
     },
+}
+
+export const getTopWinsSchema = {
+    description: 'Get top winners by currency',
+    tags: ['counters'],
+    response: { 200: Type.Record(Type.String(), TopWin) },
 }

@@ -1,4 +1,4 @@
-import { TWinnerLocal } from '../../types/index.js'
+import type { TWinnerLocal } from '../../types/index.js'
 
 export class LastWinners {
     items: Array<TWinnerLocal>

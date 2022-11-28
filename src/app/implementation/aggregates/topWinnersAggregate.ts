@@ -1,13 +1,15 @@
-import { winnersConfig } from '../../../config.js'
-import { TWinnerReq } from '../../types/index.js'
+import type { TWinnerReq } from '../../types/index.js'
 import { TopWinners } from '../entities/topWinners.js'
-import { ITopWinnersAggregate } from '../../interface/topWinnersAggregate.js'
+import type { ITopWinnersAggregate } from '../../interface/topWinnersAggregate.js'
+import type { ICountersRepository } from '../../interface/topWinners.js'
 
 export class TopWinnersAggregate implements ITopWinnersAggregate {
     maxLength: number
     winnersMap: Map<string, TopWinners>
+    private repository: ICountersRepository
 
-    constructor() {
+    constructor({ winnersConfig, repository }) {
+        this.repository = repository
         this.maxLength = winnersConfig.countTopWinners
         this.winnersMap = new Map()
     }
@@ -23,7 +25,10 @@ export class TopWinnersAggregate implements ITopWinnersAggregate {
             (result, _, index) => result || (oldList[index] !== newList[index]),
             false,
         )
-        return hasChanged
+
+        if (hasChanged) {
+            this.repository.save(this.toJSON())
+        }
     }
 
     getList(currency: string) {
@@ -39,16 +44,15 @@ export class TopWinnersAggregate implements ITopWinnersAggregate {
         return JSON.stringify(Object.fromEntries(data))
     }
 
-    static fromJSON(json: string) {
+    fromJSON() {
+        const json = this.repository.read()
         const object = JSON.parse(json)
         const entries = Object.entries(object) as Array<[string, Array<TWinnerReq>]>
 
-        const aggregate = new TopWinnersAggregate()
         for (const [currency, array] of entries) {
             for (const item of array) {
-                aggregate.add({ currency, item })
+                this.add({ currency, item })
             }
         }
-        return aggregate
     }
 }
