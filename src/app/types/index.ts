@@ -75,7 +75,7 @@ export type TRMGPlayer = {
 }
 
 export const TopWin = Type.Object({
-    amount: Type.Number(),
+    value: Type.Number(),
     timestamp: Type.Union([Type.Date(), Type.String()]),
 })
 export type TTopWin = Static<typeof TopWin>
