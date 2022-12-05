@@ -25,7 +25,7 @@ export class TopWinsAggregate implements ITopWinsAggregate {
         }
 
         if (!this.winsMap.has(currency)) {
-            this.winsMap.set(currency, { amount: item.amount, timestamp: item.timestamp })
+            this.winsMap.set(currency, { value: item.amount, timestamp: item.timestamp })
             this.repository.save(this.toJSON())
         }
 
@@ -33,19 +33,19 @@ export class TopWinsAggregate implements ITopWinsAggregate {
         const dayAgo = (new Date()).getTime() - (24 * 60 * 60 * 1000)
 
         if (currentTopWin.timestamp < dayAgo) {
-            this.winsMap.set(currency, { amount: item.amount, timestamp: item.timestamp })
+            this.winsMap.set(currency, { value: item.amount, timestamp: item.timestamp })
             this.repository.save(this.toJSON())
         }
 
-        if (currentTopWin.amount < item.amount) {
-            this.winsMap.set(currency, { amount: item.amount, timestamp: item.timestamp })
+        if (currentTopWin.value < item.amount) {
+            this.winsMap.set(currency, { value: item.amount, timestamp: item.timestamp })
             this.repository.save(this.toJSON())
         }
     }
 
     get(currency: string): TTopWin {
         const topWin = this.winsMap.get(currency)
-        return topWin ?? { amount: 0, timestamp: new Date() }
+        return topWin ?? { value: 0, timestamp: new Date() }
     }
 
     getAll() {
