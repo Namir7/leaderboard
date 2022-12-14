@@ -7,3 +7,11 @@ services:
     env_file: .env
     ports:
       - "${HTTP_PORT}:${HTTP_PORT}"
+
+  rabbit:
+    image: rabbitmq
+    container_name: rabbitmq
+    network_mode: host
+    environment:
+      RABBITMQ_DEFAULT_USER: user
+      RABBITMQ_DEFAULT_PASS: user

@@ -9,7 +9,8 @@
     "test": "tap \"test/**/*.test.js\"",
     "build": "tsc -p .",
     "start": "NODE_ENV=prod node dist/index.js",
-    "dev": "NODE_ENV=dev ts-node-esm -r dotenv/config src/index.ts"
+    "dev": "NODE_ENV=dev ts-node-esm -r dotenv/config src/index.ts",
+    "dev:prod": "ts-node-esm -r dotenv/config src/index.ts"
   },
   "author": "Ganbarov",
   "license": "ISC",

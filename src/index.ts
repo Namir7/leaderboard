@@ -14,11 +14,18 @@ const pino = logger({ logLevel })
 
 const axiosGames = httpClient(gameServiceConfig)
 const axiosUsers = httpClient(userServiceConfig)
-const rbChannel = await rabbitMq(rbOpts)
+let rbChannel
+try {
+    rbChannel = await rabbitMq(rbOpts)
+} catch (e) {
+    pino.error('problem with rabbitmq')
+    pino.error(e)
+    process.exit(1)
+}
 
 const playersClient = new PlayersClient({ axios: axiosUsers })
 const gamesClient = new GamesClient({ axios: axiosGames })
-const notificationsService = new NotificationsService({ channel: rbChannel, log: pino })
+const notificationsService = new NotificationsService({ channel: rbChannel, logger: pino })
 
 const app = new App({
     playersClient,
@@ -35,7 +42,7 @@ try {
     const srv = await server(app)
     await srv.listen(httpOpts)
     await amqp({ channel: rbChannel, app, winnersConfig })
-    app.logger.info(`http-server listening on port ${httpOpts.port}`)
+    app.logger.warn(`http-server listening on port ${httpOpts.port}`)
 } catch (err) {
     app.logger.fatal(err)
 }
