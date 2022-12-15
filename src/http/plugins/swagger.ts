@@ -2,7 +2,6 @@ import fastifySwagger from '@fastify/swagger'
 import fp from 'fastify-plugin'
 
 export default fp(async fastify => {
-    // TODO запускать только в dev режиме
     fastify.register(fastifySwagger, {
         routePrefix: '/docs',
         swagger: {

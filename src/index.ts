@@ -9,7 +9,7 @@ import { NotificationsService } from './app/implementation/infra/amqpClient/noti
 import rabbitMq from './app/packages/messageBroker/rabbitMq.js'
 import amqp from './amqp/index.js'
 
-const { http: httpOpts, rb: rbOpts, gameServiceConfig, userServiceConfig, logLevel, storagePath, winnersConfig } = opts
+const { http: httpOpts, rb: rbOpts, gameServiceConfig, userServiceConfig, logLevel, storagePath, winnersConfig, nodeEnv } = opts
 const pino = logger({ logLevel })
 
 const axiosGames = httpClient(gameServiceConfig)
@@ -39,7 +39,7 @@ const app = new App({
 })
 
 try {
-    const srv = await server(app)
+    const srv = await server({ app, nodeEnv })
     await srv.listen(httpOpts)
     await amqp({ channel: rbChannel, app, winnersConfig })
     app.logger.warn(`http-server listening on port ${httpOpts.port}`)

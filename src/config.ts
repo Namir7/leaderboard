@@ -2,7 +2,7 @@ import { TWinnersConfig } from './app/types/index.js'
 
 export const logLevel = process.env.LOG_LEVEL ?? 'warn'
 
-export const mode = process.env.NODE_ENV ?? 'prod'
+export const nodeEnv = process.env.NODE_ENV ?? 'prod'
 export const storagePath = process.env.STORAGE_PATH ?? '/app/storage'
 export const http = {
     port: Number(process.env.HTTP_PORT ?? 80),

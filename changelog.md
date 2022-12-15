@@ -5,3 +5,12 @@
 ### Added
 - Add top wins for last day counters
 - Add route to get top wins
+
+## [0.0.5] - 2022-12-15
+
+### Added
+- type check for rabbit message for top wins
+
+### Changed
+- some refactorings
+- 3 run modes, see readme.md

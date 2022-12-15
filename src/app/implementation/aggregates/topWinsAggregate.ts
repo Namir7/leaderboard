@@ -15,7 +15,6 @@ export class TopWinsAggregate implements ITopWinsAggregate {
     }
 
     add({ currency, item }: { currency: string; item: TWinnerLocal }): void {
-        // TODO проверить item на amount и timestamp, что они строка или число
         if (!['number', 'string'].includes(typeof item.amount)) {
             this.logger.error(`invalid amount type is ${typeof item.amount}`)
             return
@@ -32,7 +31,6 @@ export class TopWinsAggregate implements ITopWinsAggregate {
 
         const currentTopWin = this.winsMap.get(currency)
         const dayAgo = (new Date()).getTime() - (24 * 60 * 60 * 1000)
-        // dayAgo.setTime(dayAgo.getTime() - (24 * 60 * 60 * 1000))
 
         if (currentTopWin.timestamp < dayAgo) {
             this.winsMap.set(currency, { amount: item.amount, timestamp: item.timestamp })
