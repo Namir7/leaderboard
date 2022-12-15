@@ -14,7 +14,7 @@ setver:
 dev:
 	@echo local testing
 	docker compose -f docker-compose.dev.yml up
-	
+
 build: Dockerfile version
 	@echo "Build & push docker image with specified tag version"
 	DOCKER_BUILDKIT=1 docker build \
