@@ -1,10 +1,10 @@
 import { Static, Type } from '@sinclair/typebox'
 
 export type TWinnerReq = {
-    provider: string,
+    provider: string
     gameId: string
     playerId: string
-    amount: number,
+    amount: number
     currency: string
     sessionId: string
     transactionId: string
