@@ -20,7 +20,6 @@ export class App {
     logger
     private topWinsAggregate: ITopWinsAggregate
     constructor({
-        // topWinnersRepository,
         playersClient,
         gamesClient,
         notificationsService,
@@ -47,6 +46,7 @@ export class App {
                 storagePath: config.storagePath,
                 fileName: 'winsMap.json',
             }),
+            logger,
         })
         this.topWinsAggregate.fromJSON()
 

@@ -1,17 +1,17 @@
 import { Channel } from 'amqplib'
-import { Logger } from 'pino'
 import type { INotificationsService } from '../../../interface/notifications.js'
 import type { TWinnerRes } from '../../../types/index.js'
+import { ILogger } from '../../../interface/ILogger.js'
 
 export class NotificationsService implements INotificationsService {
     private channel: Channel
-    private log: Logger
+    private logger: ILogger
 
-    constructor({ channel, log }: {
+    constructor({ channel, logger }: {
         channel: Channel,
-        log: Logger }) {
+        logger: ILogger }) {
         this.channel = channel
-        this.log = log
+        this.logger = logger
     }
 
     async createNotification({ recipients, winner }: { recipients: Array<string>, winner: TWinnerRes }) {
@@ -25,10 +25,11 @@ export class NotificationsService implements INotificationsService {
                 },
             })
             const buffer = Buffer.from(data)
-            await this.channel.sendToQueue('notifications.role', buffer)
-            console.log('send notifications', recipients, data)
+            this.channel.sendToQueue('notifications.role', buffer)
+            this.logger.warn(`send notifications for ${JSON.stringify(recipients)}`)
+            this.logger.warn(data)
         } catch (err) {
-            this.log.error(err)
+            this.logger.error(err)
         }
     }
 }

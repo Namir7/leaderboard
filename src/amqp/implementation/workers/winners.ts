@@ -1,16 +1,16 @@
 import { Channel } from 'amqplib'
-import { Logger } from 'pino'
 import type { IWinnersWorker } from '../../interface/winnersWorker.js'
 import { TWinnersConfig } from '../../../app/types/index.js'
+import { ILogger } from '../../../app/interface/ILogger.js'
 
 export class WinnersWorker implements IWinnersWorker {
     channel: Channel
-    logger: Logger
+    logger: ILogger
     private winnersConfig: TWinnersConfig
 
     constructor({ channel, logger, winnersConfig }: {
         channel: Channel,
-        logger: Logger
+        logger: ILogger
         winnersConfig: TWinnersConfig}) {
         this.channel = channel
         this.logger = logger

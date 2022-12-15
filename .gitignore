@@ -69,3 +69,5 @@ profile*
 /pgdata-test
 /test.http
 /http_requests/
+/src/app/implementation/infra/repository/winsMap.json
+/src/app/implementation/infra/repository/winnerMap.json

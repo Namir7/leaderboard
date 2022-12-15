@@ -8,7 +8,7 @@ export type TWinnerReq = {
     currency: string
     sessionId: string
     transactionId: string
-    timestamp: Date
+    timestamp: number
 }
 
 export type TWinnerLocal = {
@@ -19,7 +19,7 @@ export type TWinnerLocal = {
     currency: string
     sessionId: string
     transactionId: string
-    timestamp: Date
+    timestamp: number
 }
 
 export type TPlayer = {
@@ -76,7 +76,7 @@ export type TRMGPlayer = {
 
 export const TopWin = Type.Object({
     value: Type.Number(),
-    timestamp: Type.Union([Type.Date(), Type.String()]),
+    timestamp: Type.Union([Type.Date(), Type.String(), Type.Number()]),
 })
 export type TTopWin = Static<typeof TopWin>
 

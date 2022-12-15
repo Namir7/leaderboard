@@ -10,7 +10,7 @@ const generateWinners = (): TWinnerReq => ({
     currency: 'RUB',
     sessionId: '',
     transactionId: '',
-    timestamp: new Date(),
+    timestamp: (new Date()).getTime(),
 })
 
 export class MockWinnersWorker implements IWinnersWorker {

@@ -1,25 +1,36 @@
 import type { ITopWinsAggregate } from '../../interface/topWinsAggregate.js'
 import type { TTopWin, TWinnerLocal } from '../../types/index.js'
 import type { ICountersRepository } from '../../interface/topWinners.js'
+import { ILogger } from '../../interface/ILogger.js'
 
 export class TopWinsAggregate implements ITopWinsAggregate {
     winsMap: Map<string, TTopWin>
     private repository: ICountersRepository
+    private logger: ILogger
 
-    constructor({ repository }) {
+    constructor({ repository, logger }) {
         this.repository = repository
         this.winsMap = new Map()
+        this.logger = logger
     }
 
     add({ currency, item }: { currency: string; item: TWinnerLocal }): void {
+        if (!['number', 'string'].includes(typeof item.amount)) {
+            this.logger.error(`invalid amount type is ${typeof item.amount}`)
+            return
+        }
+        if (!['number', 'string'].includes(typeof item.timestamp)) {
+            this.logger.error(`invalid timestamp type is ${typeof item.timestamp}`)
+            return
+        }
+
         if (!this.winsMap.has(currency)) {
             this.winsMap.set(currency, { value: item.amount, timestamp: item.timestamp })
             this.repository.save(this.toJSON())
         }
 
         const currentTopWin = this.winsMap.get(currency)
-        const dayAgo = new Date()
-        dayAgo.setTime(dayAgo.getTime() - (24 * 60 * 60 * 1000))
+        const dayAgo = (new Date()).getTime() - (24 * 60 * 60 * 1000)
 
         if (currentTopWin.timestamp < dayAgo) {
             this.winsMap.set(currency, { value: item.amount, timestamp: item.timestamp })
