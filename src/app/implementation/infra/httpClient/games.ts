@@ -18,7 +18,7 @@ export class GamesClient implements IGamesClient {
         try {
             const { data } : { data: TProvidersGames } = await this.axios.get(`/provider/${name}/games`)
             assert(data.total !== 0, new BadRequest('provider is not available!'))
-            return data.games.map(({ id, uuid }) => ({ id, uuid }))
+            return data.items.map(({ id, uuid }) => ({ id, uuid }))
         } catch (error) {
             if (!error.response) {
                 throw new ServiceNotAvailable('games')
