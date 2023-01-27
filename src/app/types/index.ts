@@ -55,7 +55,7 @@ export type TProvidersGame = {
 }
 
 export type TProvidersGames = {
-    games: Array<TProvidersGame>
+    items: Array<TProvidersGame>
     total: number
 }
 
