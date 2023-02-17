@@ -8,6 +8,9 @@ import { GamesClient } from './app/implementation/infra/httpClient/games.js'
 import { NotificationsService } from './app/implementation/infra/amqpClient/notifications.js'
 import rabbitMq from './app/packages/messageBroker/rabbitMq.js'
 import amqp from './amqp/index.js'
+import { HttpServiceHealth } from './app/implementation/healthcheck/http'
+import { RabbitHealth } from './app/implementation/healthcheck/rabbitmq'
+import { Healthchecker } from './app/implementation/healthcheck/Healthchecker'
 
 const { http: httpOpts, rb: rbOpts, gameServiceConfig, userServiceConfig, logLevel, storagePath, winnersConfig, nodeEnv } = opts
 const pino = logger({ logLevel })
@@ -27,6 +30,15 @@ const playersClient = new PlayersClient({ axios: axiosUsers })
 const gamesClient = new GamesClient({ axios: axiosGames })
 const notificationsService = new NotificationsService({ channel: rbChannel, logger: pino })
 
+const usersHealth = new HttpServiceHealth(axiosUsers)
+const gamesHealth = new HttpServiceHealth(axiosGames)
+const rabbitHealth = new RabbitHealth()
+const health = new Healthchecker({
+    usersHealth,
+    gamesHealth,
+    rabbitHealth,
+})
+
 const app = new App({
     playersClient,
     gamesClient,
@@ -36,6 +48,7 @@ const app = new App({
         storagePath,
         winnersConfig,
     },
+    health,
 })
 
 try {
