@@ -1,4 +1,4 @@
-import { IServiceHealth } from '../../interface/IServiceHealth'
+import { IServiceHealth } from '../../interface/IServiceHealth.js'
 
 export class RabbitHealth implements IServiceHealth {
     async getHealth() {

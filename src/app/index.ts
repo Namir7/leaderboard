@@ -10,7 +10,7 @@ import { TopWinsAggregate } from './implementation/aggregates/topWinsAggregate.j
 import type { ITopWinsAggregate } from './interface/topWinsAggregate.js'
 import { FileRepository } from './implementation/infra/repository/file.js'
 import { TopWinnersAggregate } from './implementation/aggregates/topWinnersAggregate.js'
-import type { Healthchecker } from './implementation/healthcheck/Healthchecker'
+import type { Healthchecker } from './implementation/healthcheck/Healthchecker.js'
 
 export class App {
     private topWinnersAggregate: ITopWinnersAggregate

@@ -1,4 +1,4 @@
-import { IServiceHealth } from '../../interface/IServiceHealth'
+import { IServiceHealth } from '../../interface/IServiceHealth.js'
 
 const getStatusFromDependencies = deps => deps.reduce((acc, { status }) => {
     if (acc === 'fail' || status === 'fail') return 'fail'

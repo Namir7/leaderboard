@@ -3,7 +3,7 @@ import swagger from './plugins/swagger.js'
 import router from './routes/index.js'
 import { App } from '../app/index.js'
 import { errorHandler } from './plugins/errorHandler.js'
-import healthcheck from './routes/healthcheck'
+import healthcheck from './routes/healthcheck.js'
 
 declare module 'fastify' {
     interface FastifyInstance {

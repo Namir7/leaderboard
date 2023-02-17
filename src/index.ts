@@ -8,9 +8,9 @@ import { GamesClient } from './app/implementation/infra/httpClient/games.js'
 import { NotificationsService } from './app/implementation/infra/amqpClient/notifications.js'
 import rabbitMq from './app/packages/messageBroker/rabbitMq.js'
 import amqp from './amqp/index.js'
-import { HttpServiceHealth } from './app/implementation/healthcheck/http'
-import { RabbitHealth } from './app/implementation/healthcheck/rabbitmq'
-import { Healthchecker } from './app/implementation/healthcheck/Healthchecker'
+import { HttpServiceHealth } from './app/implementation/healthcheck/http.js'
+import { RabbitHealth } from './app/implementation/healthcheck/rabbitmq.js'
+import { Healthchecker } from './app/implementation/healthcheck/Healthchecker.js'
 
 const { http: httpOpts, rb: rbOpts, gameServiceConfig, userServiceConfig, logLevel, storagePath, winnersConfig, nodeEnv } = opts
 const pino = logger({ logLevel })
