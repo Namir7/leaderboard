@@ -10,6 +10,7 @@ import { TopWinsAggregate } from './implementation/aggregates/topWinsAggregate.j
 import type { ITopWinsAggregate } from './interface/topWinsAggregate.js'
 import { FileRepository } from './implementation/infra/repository/file.js'
 import { TopWinnersAggregate } from './implementation/aggregates/topWinnersAggregate.js'
+import type { Healthchecker } from './implementation/healthcheck/Healthchecker.js'
 
 export class App {
     private topWinnersAggregate: ITopWinnersAggregate
@@ -19,18 +20,21 @@ export class App {
     private notificationsService: INotificationsService
     logger
     private topWinsAggregate: ITopWinsAggregate
+    private health: Healthchecker
     constructor({
         playersClient,
         gamesClient,
         notificationsService,
         logger,
         config,
+        health,
     } : {
         playersClient: IPlayersClient,
         gamesClient: IGamesClient,
         notificationsService: INotificationsService,
         logger,
-        config
+        config,
+        health: Healthchecker,
     }) {
         this.topWinnersAggregate = new TopWinnersAggregate({
             winnersConfig: config.winnersConfig,
@@ -55,6 +59,7 @@ export class App {
         this.gamesClient = gamesClient
         this.notificationsService = notificationsService
         this.logger = logger
+        this.health = health
     }
 
     async addWinnerByCurrency({ currency, winner }: { currency: string, winner: TWinnerReq }) {
@@ -107,5 +112,9 @@ export class App {
 
     async getTopWins() {
         return this.topWinsAggregate.getAll()
+    }
+
+    async getHealth() {
+        return this.health.getHealth()
     }
 }
