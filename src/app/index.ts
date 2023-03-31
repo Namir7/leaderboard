@@ -48,7 +48,7 @@ export class App {
         this.topWinsAggregate = new TopWinsAggregate({
             repository: new FileRepository({
                 storagePath: config.storagePath,
-                fileName: 'winsMap.json',
+                fileName: 'winsMap_v2.json',
             }),
             logger,
         })
