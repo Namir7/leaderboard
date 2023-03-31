@@ -14,3 +14,6 @@
 ### Changed
 - some refactorings
 - 3 run modes, see readme.md
+
+## [0.1.0] - 2023-03-31
+- Fix "Top win in last 24 hours"
