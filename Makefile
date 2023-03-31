@@ -5,6 +5,7 @@ endif
 
 SERVICE_NAME:=win-event-consumer
 VERSION=$(shell cat version)
+COMMITID=$(shell git rev-parse --short HEAD)
 DOCKER_TAG=gitlab.admiralgroup.club:9482/flat/$(SERVICE_NAME):${VERSION}
 
 setver:
@@ -26,3 +27,9 @@ public:
 	git tag -a v${VERSION} -m "v${VERSION}"
 	git push origin refs/tags/v${VERSION}
 	docker push ${DOCKER_TAG}
+
+dev-image:
+	@echo $(COMMITID)
+	DOCKER_BUILDKIT=1 docker build \
+		-f Dockerfile -t ${DOCKER_TAG}-${COMMITID} .
+	docker push ${DOCKER_TAG}-${COMMITID}
