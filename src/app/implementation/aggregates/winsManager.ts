@@ -10,9 +10,9 @@ export class WinsManager implements IWinsManager {
         this.storage = winsStorage
     }
 
-    saveNewRecord({ currency, amount, playerId }): Promise<any> {
+    saveNewRecord({ currency, amount, playerId: userId }): Promise<any> {
         const timeInterval = this.calculateTimestamp()
-        return this.storage.saveRecord({ currency, amount, playerId, hourlyTimestamp: timeInterval })
+        return this.storage.saveRecord({ currency, amount, userId, hourlyTimestamp: timeInterval })
     }
 
     private calculateTimestamp = () : number => Math.floor((new Date()).getTime() / this.accumulationInterval)
