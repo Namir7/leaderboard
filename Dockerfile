@@ -18,4 +18,8 @@ COPY package-lock.json .
 RUN npm ci --omit=dev
 COPY --from=build ./app/dist .
 COPY ./version ./version
+COPY knexfile.js .
+COPY ./migrations ./migrations
+COPY ./seeds ./seeds
+COPY ./schemas ./schemas
 CMD ["node", "./index.js"]
