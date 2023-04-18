@@ -6,9 +6,9 @@ export class WinsDBManager {
         this.knex = dbProvider
     }
 
-    saveRecord({ currency, amount, playerId, hourlyTimestamp }) {
-        return this.knex(this.table).insert({ currency, amount, playerId, hourlyTimestamp })
-            .onConflict(['hourlyTimestamp', 'playerId', 'currency'])
+    saveRecord({ currency, amount, userId, hourlyTimestamp }) {
+        return this.knex(this.table).insert({ currency, amount, userId, hourlyTimestamp })
+            .onConflict(['hourlyTimestamp', 'userId', 'currency'])
             .merge({ amount: this.knex.raw('"wins"."amount" + :amount', { amount }), currency })
     }
 }
