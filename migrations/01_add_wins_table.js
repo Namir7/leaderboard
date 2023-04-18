@@ -6,7 +6,7 @@ export const up = async knex => {
 	  table.string("currency").notNullable();
 	  table.integer("amount").notNullable();
 	  table.integer("hourlyTimestamp").notNullable();
-    table.primary(["playerId", "hourlyTimestamp", "currency"])
+    table.primary(["userId", "hourlyTimestamp", "currency"])
   })
 
 }
