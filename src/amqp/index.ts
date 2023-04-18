@@ -5,8 +5,10 @@ import { MockWinnersWorker } from './implementation/workers/mockWinners.js'
 import { WinnersWorker } from './implementation/workers/winners.js'
 import type { App } from '../app/index.js'
 import type { IWinnersWorker } from './interface/winnersWorker.js'
+import { IWinsManager } from '../app/implementation/aggregates/winsManager.js'
 
-export default async ({ channel, app, winnersConfig }: { channel: Channel, app: App, winnersConfig: TWinnersConfig }) => {
+export default async ({ channel, app, winnersConfig, winsManager }:
+    { channel: Channel, app: App, winnersConfig: TWinnersConfig, winsManager: IWinsManager }) => {
     let winnersWorker: IWinnersWorker
     switch (nodeEnv) {
         case 'dev:mock':
@@ -17,6 +19,7 @@ export default async ({ channel, app, winnersConfig }: { channel: Channel, app: 
     }
 
     await winnersWorker.onSendWinners(async (winner: TWinnerReq) => {
+        await winsManager.saveNewRecord(winner)
         const { currency } = winner
         await app.addWinnerByCurrency({ currency, winner })
     })
