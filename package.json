@@ -10,8 +10,8 @@
     "build": "tsc -p .",
     "start": "NODE_ENV=prod node dist/index.js",
     "dev": "ts-node-esm -r dotenv/config src/index.ts",
-    "initdb": "npx knex migrate:latest",
-    "dropdb": "npx knex migrate:rollback"
+    "initdb": "npx knex migrate:latest --knexfile ./knexfile.cjs",
+    "dropdb": "npx knex migrate:rollback --knexfile ./knexfile.cjs"
   },
   "author": "Ganbarov",
   "license": "ISC",
