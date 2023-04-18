@@ -19,6 +19,7 @@ export default async ({ channel, app, winnersConfig, winsManager }:
     }
 
     await winnersWorker.onSendWinners(async (winner: TWinnerReq) => {
+        console.log(winner)
         await winsManager.saveNewRecord(winner)
         const { currency } = winner
         await app.addWinnerByCurrency({ currency, winner })
