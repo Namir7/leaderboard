@@ -2,7 +2,7 @@
 export const up = async knex => {
 
   await knex.schema.createTable('wins',table =>{
-    table.string("playerId").notNullable();
+    table.string("userId").notNullable();
 	  table.string("currency").notNullable();
 	  table.integer("amount").notNullable();
 	  table.integer("hourlyTimestamp").notNullable();
