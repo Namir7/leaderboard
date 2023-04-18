@@ -12,9 +12,9 @@ import { HttpServiceHealth } from './app/implementation/healthcheck/http.js'
 import { RabbitHealth } from './app/implementation/healthcheck/rabbitmq.js'
 import { Healthchecker } from './app/implementation/healthcheck/Healthchecker.js'
 import { WinsManager } from './app/implementation/aggregates/winsManager.js'
-import { WinsDBManager } from './storage/winsStorage/winsDBManager.js'
-import knexConfig from './storage/winsStorage/knexConfig.js'
-import knexConnect from './storage/winsStorage/knexConnect.js'
+import { WinsDBManager } from './app/winsStorage/winsDBManager.js'
+import knexConfig from './app/winsStorage/knexConfig.js'
+import knexConnect from './app/winsStorage/knexConnect.js'
 
 const { http: httpOpts, rb: rbOpts, gameServiceConfig, userServiceConfig, logLevel, storagePath, winnersConfig, nodeEnv } = opts
 const pino = logger({ logLevel })
