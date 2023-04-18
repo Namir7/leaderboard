@@ -10,4 +10,4 @@ module.exports = {
         database: process.env.DB_NAME,
     },
     migrations: { directory: '../../../migrations' },
-} as Knex.Config
+}
