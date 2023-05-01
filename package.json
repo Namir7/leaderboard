@@ -9,7 +9,9 @@
     "test": "tap \"test/**/*.test.js\"",
     "build": "tsc -p .",
     "start": "NODE_ENV=prod node dist/index.js",
-    "dev": "ts-node-esm -r dotenv/config src/index.ts"
+    "dev": "ts-node-esm -r dotenv/config src/index.ts",
+    "initdb": "npx knex migrate:latest --knexfile ./knexfile.cjs",
+    "dropdb": "npx knex migrate:rollback --knexfile ./knexfile.cjs"
   },
   "author": "Ganbarov",
   "license": "ISC",
@@ -21,7 +23,7 @@
     "axios": "^0.27.2",
     "fastify": "^4.5.2",
     "fastify-plugin": "^4.2.0",
-    "knex": "^2.1.0",
+    "knex": "^2.4.2",
     "pg": "^8.7.3",
     "pino": "^8.1.0",
     "pino-pretty": "^8.0.0"

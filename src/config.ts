@@ -21,7 +21,7 @@ export const userServiceConfig = {
 
 export const rb = {
     host: process.env.RB_HOST,
-    port: Number(process.env.RB_PORT ?? 5673),
+    port: Number(process.env.RB_PORT ?? 5672),
     username: process.env.RB_USERNAME,
     password: process.env.RB_PASSWORD,
 }
