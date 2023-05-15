@@ -1,0 +1,31 @@
+stages:
+  - build
+  - build-dev
+
+build-docker-dev-image:
+  tags: 
+      - build
+  stage: build-dev
+  when: manual
+  image: docker:20
+  script:
+    - echo -n $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+
+    - VER=$(cat version)
+
+    - docker build -t ${CI_REGISTRY_IMAGE}:${VER}-${CI_COMMIT_SHORT_SHA} .
+    - docker push ${CI_REGISTRY_IMAGE}:${VER}-${CI_COMMIT_SHORT_SHA}
+
+build-docker-image:
+  tags: 
+      - build
+  stage: build
+  when: manual
+  image: docker:20
+  script:
+    - echo -n $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+
+    - VER=$(cat version)
+
+    - docker build -t ${CI_REGISTRY_IMAGE}:${VER} .
+    - docker push ${CI_REGISTRY_IMAGE}:${VER}
