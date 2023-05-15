@@ -17,3 +17,6 @@
 
 ## [0.1.0] - 2023-03-31
 - Fix "Top win in last 24 hours"
+
+## [0.2.0] - 2023-05-01
+- Add win aggregates by (user, currency, time interval)
