@@ -20,3 +20,7 @@
 
 ## [0.2.0] - 2023-05-01
 - Add win aggregates by (user, currency, time interval)
+
+## [0.2.1] - 2023-08-30
+- Removed env GAMES_HOST and WINNERS_QUEUE
+- Added fanout

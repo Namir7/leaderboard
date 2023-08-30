@@ -1,5 +1,5 @@
 import type { ITopWinsAggregate } from '../../interface/topWinsAggregate.js'
-import type { TTopWin, TWinnerLocal } from '../../types/index.js'
+import type { TTopWin, TWinnerReq } from '../../types/index.js'
 import type { ICountersRepository } from '../../interface/topWinners.js'
 import { ILogger } from '../../interface/ILogger.js'
 
@@ -30,9 +30,9 @@ export class TopWinsAggregate implements ITopWinsAggregate {
         return timestamp / this.divider | 0
     }
 
-    add(params: { currency: string, item: TWinnerLocal }): void {
-        if (!['number', 'string'].includes(typeof params.item.amount)) {
-            this.logger.error(`invalid amount type is ${typeof params.item.amount}`)
+    add(params: { currency: string, item: TWinnerReq }): void {
+        if (!['number', 'string'].includes(typeof params.item.data.amount)) {
+            this.logger.error(`invalid amount type is ${typeof params.item.data.amount}`)
             return
         }
         if (!['number', 'string'].includes(typeof params.item.timestamp)) {
@@ -40,7 +40,7 @@ export class TopWinsAggregate implements ITopWinsAggregate {
             return
         }
 
-        const amount = Number(params.item.amount)
+        const amount = Number(params.item.data.amount)
         const timestamp = new Date(params.item.timestamp).getTime()
         const currency = params.currency
 

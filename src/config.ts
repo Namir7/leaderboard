@@ -31,5 +31,4 @@ export const winnersConfig: TWinnersConfig = {
     time: Number(process.env.LIMIT_TIME ?? 5000),
     countTopWinners: Number(process.env.COUNT_TOP_WINNERS ?? 7),
     countCurrentWinners: Number(process.env.COUNT_CURRENT_WINNERS ?? 7),
-    queue: process.env.WINNERS_QUEUE,
 }

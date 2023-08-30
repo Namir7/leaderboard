@@ -11,8 +11,7 @@ export default async (srv: FastifyInstance) => {
         schema: getTopWinners,
         async handler(req) {
             const { currency } = req.params
-            const winners = await app.getTopWinnersByCurrency(currency)
-            return winners
+            return app.getTopWinnersByCurrency(currency)
         },
     })
 
@@ -22,8 +21,7 @@ export default async (srv: FastifyInstance) => {
         schema: getLastWinners,
         async handler(req) {
             const { currency } = req.params
-            const winners = await app.getLastWinnersByCurrency(currency)
-            return winners
+            return app.getLastWinnersByCurrency(currency)
         },
     })
 

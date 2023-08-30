@@ -1,20 +1,25 @@
-import { Channel } from 'amqplib'
-import type { INotificationsService } from '../../../interface/notifications.js'
-import type { TWinnerRes } from '../../../types/index.js'
-import { ILogger } from '../../../interface/ILogger.js'
+import {Channel} from 'amqplib'
+import type {INotificationsService} from '../../../interface/notifications.js'
+import type {TWinnerRes} from '../../../types/index.js'
+import {ILogger} from '../../../interface/ILogger.js'
 
 export class NotificationsService implements INotificationsService {
     private channel: Channel
     private logger: ILogger
 
-    constructor({ channel, logger }: {
-        channel: Channel,
-        logger: ILogger }) {
-        this.channel = channel
-        this.logger = logger
+    constructor(
+        di: {
+            channel: Channel,
+            logger: ILogger
+        }) {
+        this.channel = di.channel
+        this.logger = di.logger
     }
 
-    async createNotification({ recipients, winner }: { recipients: Array<string>, winner: TWinnerRes }) {
+    async createNotification({recipients, winner}: {
+        recipients: Array<string>,
+        winner: TWinnerRes
+    }) {
         try {
             await this.channel.assertQueue('notifications.role')
             const data = JSON.stringify({
