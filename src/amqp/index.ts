@@ -19,6 +19,7 @@ export default async ({ channel, app, winsManager }:
     }
 
     await winnersWorker.onSendWinners(async (winner: TWinnerReq) => {
+        if (winner.type !== 'playerWin') return
         const { data } = winner
         const { currency, amount, playerId } = data
         await winsManager.saveNewRecord({currency, amount, playerId})
