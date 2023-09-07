@@ -44,6 +44,10 @@ export class TopWinnersAggregate implements ITopWinnersAggregate {
         return JSON.stringify(Object.fromEntries(data))
     }
 
+    private isOldFormat(item) {
+        return !('type' in item && 'data' in item)
+    }
+
     fromJSON() {
         const json = this.repository.read()
         const object = JSON.parse(json)
@@ -51,6 +55,7 @@ export class TopWinnersAggregate implements ITopWinnersAggregate {
 
         for (const [currency, array] of entries) {
             for (const item of array) {
+                if (this.isOldFormat(item)) continue
                 this.add({ currency, item })
             }
         }
