@@ -78,7 +78,7 @@ export class App {
         const timestamp = new Date(winner.timestamp).getTime()
         return {
             player: {
-                id: playerId,
+                // id: playerId,
                 name,
                 avatarUrl: playerInfo.avatarUrl,
             },
@@ -91,8 +91,8 @@ export class App {
             win: {
                 amount: amount,
                 currency: currency,
-                sessionId: sessionId,
-                transactionId: transactionId,
+                // sessionId: sessionId,
+                // transactionId: transactionId,
                 timestamp,
             },
         }
