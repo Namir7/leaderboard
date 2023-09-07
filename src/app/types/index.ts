@@ -21,7 +21,7 @@ export type TWinnerReq = {
 }
 
 export type TPlayer = {
-    id: string
+    // id: string
     avatarUrl: string
     name: string
 }
@@ -36,8 +36,8 @@ export type TGame = {
 export type TWin = {
     amount: number
     currency: string
-    sessionId: string
-    transactionId: string
+    // sessionId: string
+    // transactionId: string
     timestamp: number
 }
 
