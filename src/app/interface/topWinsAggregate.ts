@@ -1,7 +1,7 @@
-import type { TTopWin, TWinnerLocal } from '../types/index.js'
+import type { TTopWin, TWinnerReq } from '../types/index.js'
 
 export interface ITopWinsAggregate {
-    add({ currency, item } : { currency: string, item: TWinnerLocal }): void
+    add({ currency, item } : { currency: string, item: TWinnerReq }): void
     get(currency: string): TTopWin
     getAll(): { [index: string]: TTopWin }
     fromJSON(): void

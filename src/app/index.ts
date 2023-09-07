@@ -1,36 +1,33 @@
-import { obfuscate } from './common/index.js'
-import type { ILastWinnersAggregate } from './interface/lastWinnersAggregate.js'
-import type { ITopWinnersAggregate } from './interface/topWinnersAggregate.js'
-import type { INotificationsService } from './interface/notifications.js'
-import type { TWinnerReq } from './types/index.js'
-import { LastWinnersAggregate } from './implementation/aggregates/lastWinnersAggregate.js'
-import type { IPlayersClient } from './interface/players.js'
-import type { IGamesClient } from './interface/games.js'
-import { TopWinsAggregate } from './implementation/aggregates/topWinsAggregate.js'
-import type { ITopWinsAggregate } from './interface/topWinsAggregate.js'
-import { FileRepository } from './implementation/infra/repository/file.js'
-import { TopWinnersAggregate } from './implementation/aggregates/topWinnersAggregate.js'
-import type { Healthchecker } from './implementation/healthcheck/Healthchecker.js'
+import {obfuscate} from './common/index.js'
+import type {ILastWinnersAggregate} from './interface/lastWinnersAggregate.js'
+import type {ITopWinnersAggregate} from './interface/topWinnersAggregate.js'
+import type {INotificationsService} from './interface/notifications.js'
+import type {TWinnerReq} from './types/index.js'
+import {LastWinnersAggregate} from './implementation/aggregates/lastWinnersAggregate.js'
+import type {IPlayersClient} from './interface/players.js'
+import {TopWinsAggregate} from './implementation/aggregates/topWinsAggregate.js'
+import type {ITopWinsAggregate} from './interface/topWinsAggregate.js'
+import {FileRepository} from './implementation/infra/repository/file.js'
+import {TopWinnersAggregate} from './implementation/aggregates/topWinnersAggregate.js'
+import type {Healthchecker} from './implementation/healthcheck/Healthchecker.js'
 
 export class App {
     private topWinnersAggregate: ITopWinnersAggregate
     private lastWinnersAggregate: ILastWinnersAggregate
     private playersClient: IPlayersClient
-    private gamesClient: IGamesClient
     private notificationsService: INotificationsService
     logger
     private topWinsAggregate: ITopWinsAggregate
     private health: Healthchecker
+
     constructor({
         playersClient,
-        gamesClient,
         notificationsService,
         logger,
         config,
-        health,
-    } : {
+        health
+    }: {
         playersClient: IPlayersClient,
-        gamesClient: IGamesClient,
         notificationsService: INotificationsService,
         logger,
         config,
@@ -56,43 +53,46 @@ export class App {
 
         this.lastWinnersAggregate = new LastWinnersAggregate()
         this.playersClient = playersClient
-        this.gamesClient = gamesClient
         this.notificationsService = notificationsService
         this.logger = logger
         this.health = health
     }
 
-    async addWinnerByCurrency({ currency, winner }: { currency: string, winner: TWinnerReq }) {
-        this.lastWinnersAggregate.add({ currency, item: winner })
-        this.topWinnersAggregate.add({ currency, item: winner })
-        this.topWinsAggregate.add({ currency, item: winner })
+    async addWinnerByCurrency({currency, winner}: {
+        currency: string,
+        winner: TWinnerReq
+    }) {
+        this.lastWinnersAggregate.add({currency, item: winner})
+        this.topWinnersAggregate.add({currency, item: winner})
+        this.topWinsAggregate.add({currency, item: winner})
         const winnerInfo = await this.getWinnerInfo(winner)
-        this.notificationsService.createNotification({ recipients: ['player', 'guest'], winner: winnerInfo })
+        this.notificationsService.createNotification({recipients: ['player', 'guest'], winner: winnerInfo})
     }
 
     async getWinnerInfo(winner: TWinnerReq) {
-        const { playerId, gameId, provider } = winner
+        const {playerId, amount, currency, sessionId, transactionId} = winner.data
+        const {id: gameId, name: gameName, imageUrl, provider} = winner.data.game
+
         const playerInfo = await this.playersClient.getPlayer(playerId)
-        const gameInfo = await this.gamesClient.getGame({ provider, uuid: gameId })
         const name = obfuscate(playerInfo.nickname) || obfuscate(playerInfo.email) || obfuscate(playerInfo.phone)
         const timestamp = new Date(winner.timestamp).getTime()
         return {
             player: {
-                id: playerId,
+                // id: playerId,
                 name,
                 avatarUrl: playerInfo.avatarUrl,
             },
             game: {
-                id: gameInfo.id,
-                name: gameInfo.name,
-                imageUrl: gameInfo.imageUrl,
-                provider: gameInfo.provider,
+                id: gameId,
+                name: gameName,
+                imageUrl,
+                provider,
             },
             win: {
-                amount: winner.amount,
-                currency: winner.currency,
-                sessionId: winner.sessionId,
-                transactionId: winner.transactionId,
+                amount: amount,
+                currency: currency,
+                // sessionId: sessionId,
+                // transactionId: transactionId,
                 timestamp,
             },
         }
@@ -100,14 +100,12 @@ export class App {
 
     async getLastWinnersByCurrency(currency: string) {
         const currentWinners = this.lastWinnersAggregate.getList(currency)
-        const currentWinnersInfo = await Promise.all(currentWinners.map(winner => this.getWinnerInfo(winner)))
-        return currentWinnersInfo
+        return await Promise.all(currentWinners.map(winner => this.getWinnerInfo(winner)))
     }
 
     async getTopWinnersByCurrency(currency: string) {
         const topWinners = this.topWinnersAggregate.getList(currency)
-        const topWinnersInfo = await Promise.all(topWinners.map(winner => this.getWinnerInfo(winner)))
-        return topWinnersInfo
+        return await Promise.all(topWinners.map(winner => this.getWinnerInfo(winner)))
     }
 
     async getTopWins() {

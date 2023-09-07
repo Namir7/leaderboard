@@ -1,16 +1,16 @@
-import type { TWinnerLocal } from '../../types/index.js'
+import type { TWinnerReq } from '../../types/index.js'
 
 export class TopWinners {
-    items: Array<TWinnerLocal>
+    items: Array<TWinnerReq>
     maxLength: number
     constructor({ maxLength = 7 }) {
         this.maxLength = maxLength
         this.items = []
     }
 
-    add(item: TWinnerLocal) {
-        const index = this.items.findIndex(entry => Number(entry.amount) < Number(item.amount) || (
-            Number(entry.amount) === Number(item.amount)
+    add(item: TWinnerReq) {
+        const index = this.items.findIndex(entry => Number(entry.data.amount) < Number(item.data.amount) || (
+            Number(entry.data.amount) === Number(item.data.amount)
                     && entry.timestamp < item.timestamp
         ))
         if (index === -1) {

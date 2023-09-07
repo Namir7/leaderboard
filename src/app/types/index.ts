@@ -1,29 +1,27 @@
 import { Static, Type } from '@sinclair/typebox'
 
 export type TWinnerReq = {
-    provider: string
-    gameId: string
-    playerId: string
-    amount: number
-    currency: string
-    sessionId: string
-    transactionId: string
-    timestamp: number
-}
-
-export type TWinnerLocal = {
-    provider: string,
-    gameId: string
-    playerId: string
-    amount: number,
-    currency: string
-    sessionId: string
-    transactionId: string
-    timestamp: number
+    type: 'playerWin'
+    data: {
+        playerId: string
+        game: {
+            id: string
+            name: string
+            provider: string
+            imageUrl: string
+            type: string
+            isSlot: boolean
+        }
+        sessionId: string
+        transactionId: string
+        amount: number
+        currency: string
+    }
+    timestamp: string
 }
 
 export type TPlayer = {
-    id: string
+    // id: string
     avatarUrl: string
     name: string
 }
@@ -38,8 +36,8 @@ export type TGame = {
 export type TWin = {
     amount: number
     currency: string
-    sessionId: string
-    transactionId: string
+    // sessionId: string
+    // transactionId: string
     timestamp: number
 }
 
@@ -47,23 +45,6 @@ export type TWinnerRes = {
     player: TPlayer
     game: TGame
     win: TWin
-}
-
-export type TProvidersGame = {
-    id: string
-    uuid: string
-}
-
-export type TProvidersGames = {
-    items: Array<TProvidersGame>
-    total: number
-}
-
-export type TRMGGame = {
-    id: string
-    name: string
-    provider: string
-    imageUrl: string
 }
 
 export type TRMGPlayer = {
@@ -87,6 +68,4 @@ export type TWinnersConfig = {
     time: number,
     countTopWinners: number,
     countCurrentWinners: number
-    queue: string
-
 }
