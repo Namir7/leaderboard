@@ -24,3 +24,7 @@
 ## [0.2.1] - 2023-08-30
 - Removed env GAMES_HOST and WINNERS_QUEUE
 - Added fanout
+
+## [0.3.0] - 2023-09-07
+- Fixed reading data in old format
+- Removed some private data from notifications
