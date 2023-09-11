@@ -2,7 +2,7 @@ import { Type } from '@sinclair/typebox'
 
 export const Winner = Type.Object({
     player: Type.Object({
-        id: Type.String({ type: 'uuid' }),
+        // id: Type.String({ type: 'uuid' }),
         name: Type.String(),
         avatarUrl: Type.String(),
     }),
@@ -15,8 +15,8 @@ export const Winner = Type.Object({
     win: Type.Object({
         amount: Type.Number(),
         currency: Type.String(),
-        sessionId: Type.String(),
-        transactionId: Type.String(),
+        // sessionId: Type.String(),
+        // transactionId: Type.String(),
         timestamp: Type.Number(),
     }),
 })
