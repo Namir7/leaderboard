@@ -1,25 +1,22 @@
-ifeq (setver,$(firstword $(MAKECMDGOALS)))
-  ARGS := $(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS))
-  $(eval $(ARGS):;@:)
-endif
-
-SERVICE_NAME:=win-event-consumer
+SERVICE:=flat/win-event-consumer
 VERSION=$(shell cat version)
 COMMITID=$(shell git rev-parse --short HEAD)
-DOCKER_TAG=gitlab.admiralgroup.club:9482/flat/$(SERVICE_NAME):${VERSION}
+DOCKER_TAG=honestpro.online:9482/$(SERVICE):${VERSION}
 
-setver:
-	@echo "Set service version..."
-	@echo -n $(ARGS) > version
-
-dev:
-	@echo local testing
-	docker compose -f docker-compose.dev.yml up
+bump: version
+	@node -e "fs.writeFileSync('version', fs.readFileSync('version', 'utf8').trim().replace(/(\d+)$$/, val => +val + 1))"
+	@echo "Bump version:"
+	@cat version
+	@echo
+	@git add version
 
 build: Dockerfile version
 	@echo "Build & push docker image with specified tag version"
 	DOCKER_BUILDKIT=1 docker build \
 		-f Dockerfile -t ${DOCKER_TAG} .
+
+run: version
+	docker run -ti ${DOCKER_TAG}:${VERSION}
 
 public:
 	@echo "Push to gitlab with specified tag version"

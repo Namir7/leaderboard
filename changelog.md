@@ -28,3 +28,6 @@
 ## [0.3.0] - 2023-09-07
 - Fixed reading data in old format
 - Removed some private data from notifications
+- 
+## [0.3.0] - 2023-09-07
+- Fix Winner schema
