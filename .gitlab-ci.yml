@@ -2,6 +2,20 @@ stages:
   - build
   - deploy
 
+build-release-image:
+  image: docker:20
+  stage: build
+  when: manual
+  tags:
+    - build
+  script:
+    - echo -n $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+
+    - VER=$(cat version)
+
+    - docker build -t ${CI_REGISTRY_IMAGE}:${VER} .
+    - docker push ${CI_REGISTRY_IMAGE}:${VER}
+
 build-dev-image:
   image: docker:20
   stage: build
