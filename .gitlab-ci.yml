@@ -1,13 +1,27 @@
 stages:
   - build
-  - build-dev
+  - deploy
 
-build-docker-dev-image:
-  tags: 
-      - build
-  stage: build-dev
-  when: manual
+build-release-image:
   image: docker:20
+  stage: build
+  when: manual
+  tags:
+    - build
+  script:
+    - echo -n $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+
+    - VER=$(cat version)
+
+    - docker build -t ${CI_REGISTRY_IMAGE}:${VER} .
+    - docker push ${CI_REGISTRY_IMAGE}:${VER}
+
+build-dev-image:
+  image: docker:20
+  stage: build
+  when: manual
+  tags:
+    - build
   script:
     - echo -n $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
 
@@ -16,16 +30,13 @@ build-docker-dev-image:
     - docker build -t ${CI_REGISTRY_IMAGE}:${VER}-${CI_COMMIT_SHORT_SHA} .
     - docker push ${CI_REGISTRY_IMAGE}:${VER}-${CI_COMMIT_SHORT_SHA}
 
-build-docker-image:
-  tags: 
-      - build
-  stage: build
-  when: manual
-  image: docker:20
+deploy-dev-image:
+  image: node:18-alpine
+  stage: deploy
+  needs:
+    - build-dev-image
+  tags:
+    - deploy
   script:
-    - echo -n $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-
     - VER=$(cat version)
-
-    - docker build -t ${CI_REGISTRY_IMAGE}:${VER} .
-    - docker push ${CI_REGISTRY_IMAGE}:${VER}
+    - API_KEY=$PORTAINER_API_KEY STACK_ID=15 ENV_KEY=WIN_RATING_VERSION APP_VERSION=${VER}-${CI_COMMIT_SHORT_SHA} node deploy/dev.js
