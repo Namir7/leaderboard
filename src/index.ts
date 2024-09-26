@@ -1,31 +1,32 @@
-import createServer from './http/index.js'
-import {
-    winsConsumer,
-    winsController,
-    healthController,
+import { container } from './container.js'
+import { createServer } from './server.js'
+
+const {
+    channel,
     logger,
-    nodeEnv,
     httpOpts,
-    rbChannel,
-} from './container.js'
+    nodeEnv,
+    healthcheck,
+    wins,
+} = container
 
 const bootstrap = async () => {
     const server = await createServer({
-        winsController,
-        healthController,
-        logger,
         nodeEnv,
+        logger: logger.instance,
+        healthController: healthcheck.controller,
+        winsController: wins.controller,
     })
 
     try {
         server.listen(httpOpts)
 
-        await winsConsumer.bindChannel(rbChannel)
-        await winsConsumer.listen()
+        await wins.consumer.bindChannel(channel)
+        await wins.consumer.listen()
 
-        logger.warn(`http-server listening on port ${httpOpts.port}`)
+        logger.instance.warn(`http-server listening on port ${httpOpts.port}`)
     } catch (error) {
-        logger.fatal(error)
+        logger.instance.fatal(error)
     }
 }
 

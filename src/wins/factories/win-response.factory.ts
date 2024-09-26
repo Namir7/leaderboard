@@ -1,5 +1,5 @@
 import { PlayersClient } from '../../players/players.client'
-import { obfuscate } from '../../utils/obfuscate.js'
+import { obfuscate } from '../../../utils/obfuscate.js'
 import { WinEvent } from '../types/win-payload.type'
 import { WinResponse } from '../types/win-reponse.type'
 
