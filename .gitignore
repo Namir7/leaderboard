@@ -72,5 +72,4 @@ profile*
 /src/app/implementation/infra/repository/winsMap.json
 /src/app/implementation/infra/repository/winnerMap.json
 
-
 .pg_data

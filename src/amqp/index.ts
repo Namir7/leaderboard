@@ -1,28 +1,34 @@
 import { Channel } from 'amqplib'
-import type { TWinnerReq } from '../app/types/index.js'
 import { nodeEnv } from '../config.js'
-import { MockWinnersWorker } from './implementation/workers/mockWinners.js'
-import { WinnersWorker } from './implementation/workers/winners.js'
-import type { App } from '../app/index.js'
-import type { IWinnersWorker } from './interface/winnersWorker.js'
-import { IWinsManager } from '../app/implementation/aggregates/winsManager.js'
+import { IWinsManager } from '../wins-storage/winsManager.js'
+import { WinEvent } from '../wins/types/win-payload.type.js'
+import { MockWinnersWorker } from './winners-worker.mock.js'
+import { WinnersWorker } from './winners-worker.js'
+import type { IWinnersWorker } from './winners-worker.interface.js'
+import { ILogger } from '../packages/logger/ILogger.js'
 
-export default async ({ channel, app, winsManager }:
-    { channel: Channel, app: App, winsManager: IWinsManager }) => {
+type Args = {
+    channel: Channel,
+    logger: ILogger,
+    winsManager: IWinsManager
+}
+
+export default async ({ channel, winsManager, logger }: Args) => {
     let winnersWorker: IWinnersWorker
     switch (nodeEnv) {
         case 'dev:mock':
             winnersWorker = new MockWinnersWorker()
             break
         default:
-            winnersWorker = new WinnersWorker({ channel, logger: app.logger })
+            winnersWorker = new WinnersWorker({ channel, logger })
     }
 
-    await winnersWorker.onSendWinners(async (winner: TWinnerReq) => {
+    await winnersWorker.onSendWinners(async (winner: WinEvent) => {
         if (winner.type !== 'playerWin') return
+
         const { data } = winner
         const { currency, amount, playerId } = data
         await winsManager.saveNewRecord({ currency, amount, playerId })
-        await app.addWinnerByCurrency({ currency, winner })
+        // await app.addWinnerByCurrency({ currency, winner })
     })
 }

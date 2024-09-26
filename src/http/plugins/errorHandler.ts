@@ -1,5 +1,5 @@
 import { FastifyError, FastifyReply, FastifyRequest } from 'fastify'
-import { BadRequest, Forbidden, NotFound, NotImplemented } from '../../app/errors/index.js'
+import { BadRequest, Forbidden, NotFound, NotImplemented } from '../../common/errors.js'
 
 export const errorHandler = (error: FastifyError, request: FastifyRequest, response: FastifyReply) => {
     switch (error.constructor) {
