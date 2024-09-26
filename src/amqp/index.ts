@@ -22,7 +22,7 @@ export default async ({ channel, app, winsManager }:
         if (winner.type !== 'playerWin') return
         const { data } = winner
         const { currency, amount, playerId } = data
-        await winsManager.saveNewRecord({currency, amount, playerId})
+        await winsManager.saveNewRecord({ currency, amount, playerId })
         await app.addWinnerByCurrency({ currency, winner })
     })
 }

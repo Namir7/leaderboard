@@ -5,19 +5,31 @@ import { ILogger } from '../../interface/ILogger.js'
 
 const AGGREGATE_BY_HOUR = {
     divider: 3600000,
-    window: 24
+    window: 24,
 }
 const AGGREGATE_BY_MINUTE = {
     divider: 60000,
     window: 24 * 60,
 }
 
+const AGGREGATE_BY_CUSTOM = {
+    divider: 28800000,
+    window: 3,
+}
+
 export class TopWinsAggregate implements ITopWinsAggregate {
     private repository: ICountersRepository
     private logger: ILogger
 
+    // private readonly divider: number = AGGREGATE_BY_CUSTOM.divider
+    // private readonly window: number = AGGREGATE_BY_CUSTOM.window
+
     private readonly divider: number = AGGREGATE_BY_HOUR.divider
     private readonly window: number = AGGREGATE_BY_HOUR.window
+
+    // private readonly divider: number = AGGREGATE_BY_MINUTE.divider
+    // private readonly window: number = AGGREGATE_BY_MINUTE.window
+
     topWinsByCurrencyMap: Map<string, Map<number, number>>
 
     constructor({ repository, logger }) {
@@ -31,6 +43,7 @@ export class TopWinsAggregate implements ITopWinsAggregate {
     }
 
     add(params: { currency: string, item: TWinnerReq }): void {
+        console.log('add to top wins: ', this.topWinsByCurrencyMap)
         if (!['number', 'string'].includes(typeof params.item.data.amount)) {
             this.logger.error(`invalid amount type is ${typeof params.item.data.amount}`)
             return
@@ -51,7 +64,12 @@ export class TopWinsAggregate implements ITopWinsAggregate {
 
         const id = this.getHash(timestamp)
         const now = this.getHash(Date.now())
+
+        console.log('ts id: ', id)
+        console.log('ts now: ', now)
+
         if (id < now - this.window) {
+            console.log('lower')
             return
         }
 
@@ -62,16 +80,20 @@ export class TopWinsAggregate implements ITopWinsAggregate {
         }
 
         if (data.size > this.window) {
+            console.log('clear old')
             data.forEach((value, key, map) => {
                 if (key < now - this.window) {
                     map.delete(key)
                 }
             })
         }
+        console.log('after get', this.topWinsByCurrencyMap)
         this.repository.save(this.toJSON())
     }
 
     get(currency: string): TTopWin {
+        console.log('from get topWins: ', this.topWinsByCurrencyMap)
+
         const data = this.topWinsByCurrencyMap.get(currency) ?? new Map()
         const now = this.getHash(Date.now())
         let value = 0

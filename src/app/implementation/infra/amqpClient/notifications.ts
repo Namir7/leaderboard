@@ -1,7 +1,7 @@
-import {Channel} from 'amqplib'
-import type {INotificationsService} from '../../../interface/notifications.js'
-import type {TWinnerRes} from '../../../types/index.js'
-import {ILogger} from '../../../interface/ILogger.js'
+import { Channel } from 'amqplib'
+import type { INotificationsService } from '../../../interface/notifications.js'
+import type { TWinnerRes } from '../../../types/index.js'
+import { ILogger } from '../../../interface/ILogger.js'
 
 export class NotificationsService implements INotificationsService {
     private channel: Channel
@@ -11,12 +11,13 @@ export class NotificationsService implements INotificationsService {
         di: {
             channel: Channel,
             logger: ILogger
-        }) {
+        },
+    ) {
         this.channel = di.channel
         this.logger = di.logger
     }
 
-    async createNotification({recipients, winner}: {
+    async createNotification({ recipients, winner }: {
         recipients: Array<string>,
         winner: TWinnerRes
     }) {

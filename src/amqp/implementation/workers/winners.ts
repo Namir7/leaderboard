@@ -6,7 +6,7 @@ export class WinnersWorker implements IWinnersWorker {
     channel: Channel
     logger: ILogger
 
-    constructor({ channel, logger}: {
+    constructor({ channel, logger }: {
         channel: Channel,
         logger: ILogger
     }) {
@@ -15,10 +15,11 @@ export class WinnersWorker implements IWinnersWorker {
     }
 
     async onSendWinners(handler: Function) {
+        console.log('handler', handler)
         try {
-            await this.channel.assertQueue("win-event-consumer-queue-1", { durable: true })
-            await this.channel.bindQueue("win-event-consumer-queue-1", "fanout-events-exchange", '')
-            await this.channel.consume("win-event-consumer-queue-1", async ({ content }) => {
+            await this.channel.assertQueue('win-event-consumer-queue-1', { durable: true })
+            await this.channel.bindQueue('win-event-consumer-queue-1', 'fanout-events-exchange', '')
+            await this.channel.consume('win-event-consumer-queue-1', async ({ content }) => {
                 const data = JSON.parse(content.toString())
                 handler(data)
             }, { noAck: true })

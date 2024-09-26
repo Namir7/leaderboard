@@ -15,6 +15,8 @@ export class TopWinnersAggregate implements ITopWinnersAggregate {
     }
 
     add({ currency, item } : { currency: string, item: TWinnerReq }) {
+        console.log('from aggregate process')
+
         if (!this.winnersMap.has(currency)) {
             this.winnersMap.set(currency, TopWinners.create({ maxLength: this.maxLength }, []))
         }

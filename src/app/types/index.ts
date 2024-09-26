@@ -18,6 +18,7 @@ export type TWinnerReq = {
         currency: string
     }
     timestamp: string
+    // timestamp: number
 }
 
 export type TPlayer = {

@@ -1,15 +1,15 @@
-import {obfuscate} from './common/index.js'
-import type {ILastWinnersAggregate} from './interface/lastWinnersAggregate.js'
-import type {ITopWinnersAggregate} from './interface/topWinnersAggregate.js'
-import type {INotificationsService} from './interface/notifications.js'
-import type {TWinnerReq} from './types/index.js'
-import {LastWinnersAggregate} from './implementation/aggregates/lastWinnersAggregate.js'
-import type {IPlayersClient} from './interface/players.js'
-import {TopWinsAggregate} from './implementation/aggregates/topWinsAggregate.js'
-import type {ITopWinsAggregate} from './interface/topWinsAggregate.js'
-import {FileRepository} from './implementation/infra/repository/file.js'
-import {TopWinnersAggregate} from './implementation/aggregates/topWinnersAggregate.js'
-import type {Healthchecker} from './implementation/healthcheck/Healthchecker.js'
+import { obfuscate } from './common/index.js'
+import type { ILastWinnersAggregate } from './interface/lastWinnersAggregate.js'
+import type { ITopWinnersAggregate } from './interface/topWinnersAggregate.js'
+import type { INotificationsService } from './interface/notifications.js'
+import type { TWinnerReq } from './types/index.js'
+import { LastWinnersAggregate } from './implementation/aggregates/lastWinnersAggregate.js'
+import type { IPlayersClient } from './interface/players.js'
+import { TopWinsAggregate } from './implementation/aggregates/topWinsAggregate.js'
+import type { ITopWinsAggregate } from './interface/topWinsAggregate.js'
+import { FileRepository } from './implementation/infra/repository/file.js'
+import { TopWinnersAggregate } from './implementation/aggregates/topWinnersAggregate.js'
+import type { Healthchecker } from './implementation/healthcheck/Healthchecker.js'
 
 export class App {
     private topWinnersAggregate: ITopWinnersAggregate
@@ -25,7 +25,7 @@ export class App {
         notificationsService,
         logger,
         config,
-        health
+        health,
     }: {
         playersClient: IPlayersClient,
         notificationsService: INotificationsService,
@@ -58,27 +58,30 @@ export class App {
         this.health = health
     }
 
-    async addWinnerByCurrency({currency, winner}: {
+    async addWinnerByCurrency({ currency, winner }: {
         currency: string,
         winner: TWinnerReq
     }) {
-        this.lastWinnersAggregate.add({currency, item: winner})
-        this.topWinnersAggregate.add({currency, item: winner})
-        this.topWinsAggregate.add({currency, item: winner})
+        this.lastWinnersAggregate.add({ currency, item: winner })
+        this.topWinnersAggregate.add({ currency, item: winner })
+        this.topWinsAggregate.add({ currency, item: winner })
         const winnerInfo = await this.getWinnerInfo(winner)
-        this.notificationsService.createNotification({recipients: ['player', 'guest'], winner: winnerInfo})
+        this.notificationsService.createNotification({ recipients: ['player', 'guest'], winner: winnerInfo })
     }
 
     async getWinnerInfo(winner: TWinnerReq) {
-        const {playerId, amount, currency, sessionId, transactionId} = winner.data
-        const {id: gameId, name: gameName, imageUrl, provider} = winner.data.game
+        const { playerId, amount, currency } = winner.data
+        const { id: gameId, name: gameName, imageUrl, provider } = winner.data.game
 
         const playerInfo = await this.playersClient.getPlayer(playerId)
+
         const name = obfuscate(playerInfo.nickname) || obfuscate(playerInfo.email) || obfuscate(playerInfo.phone)
-        const timestamp = new Date(winner.timestamp).getTime()
+
+        const timestamp = new Date(winner.timestamp).getTime() || Number(winner.timestamp)
+        // const timestamp = new Date(winner.timestamp).getTime()
+
         return {
             player: {
-                // id: playerId,
                 name,
                 avatarUrl: playerInfo.avatarUrl,
             },
@@ -89,10 +92,8 @@ export class App {
                 provider,
             },
             win: {
-                amount: amount,
-                currency: currency,
-                // sessionId: sessionId,
-                // transactionId: transactionId,
+                amount,
+                currency,
                 timestamp,
             },
         }

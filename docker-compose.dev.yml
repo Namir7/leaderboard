@@ -8,6 +8,19 @@ services:
     ports:
       - "${HTTP_PORT}:${HTTP_PORT}"
 
+  postgres:
+    image: postgres:14-alpine
+    container_name: postgres
+    volumes:
+      - .pg_data:/var/lib/postgresql/data/
+    environment:
+      POSTGRES_DB: $DB_NAME
+      POSTGRES_USER: $DB_USER
+      POSTGRES_PASSWORD: $DB_PASSWORD
+    ports:
+      - ${DB_PORT}:5432
+    restart: unless-stopped
+  
   rabbit:
     image: rabbitmq
     container_name: rabbitmq

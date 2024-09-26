@@ -4,18 +4,35 @@ import type { IPlayersClient } from '../../../interface/players.js'
 import { BadRequest, ServiceNotAvailable } from '../../../errors/index.js'
 import type { TRMGPlayer } from '../../../types/index.js'
 import { memoize } from '../../../common/index.js'
+import { ILogger } from '../../../interface/ILogger.js'
+
+type Container = {
+    axios: Axios
+    logger: ILogger
+}
 
 export class PlayersClient implements IPlayersClient {
     private axios: Axios
     private cache
+    private logger: ILogger
 
-    constructor({ axios }: { axios: Axios }) {
+    constructor({ axios, logger }: Container) {
         this.axios = axios
         this.cache = memoize<TRMGPlayer>(this.fetchPlayer.bind(this))
+        this.logger = logger
     }
 
     private async fetchPlayer(id: string) {
         try {
+            // const { data }: { data: TRMGPlayer } = {
+            //     data: {
+            //         email: 'example@mail.com',
+            //         avatarUrl: 'https://example.com',
+            //         id,
+            //         nickname: 'exmaple_nickname',
+            //         phone: '+79999999999',
+            //     },
+            // }
             const { data }: { data: TRMGPlayer } = await this.axios.get(`/players/${id}`)
             assert(data, new BadRequest('id is not available!'))
             return {
@@ -26,7 +43,7 @@ export class PlayersClient implements IPlayersClient {
                 avatarUrl: data.avatarUrl,
             }
         } catch (error) {
-            console.log(error)
+            this.logger.error(error)
             switch (error.response?.status) {
                 case 400:
                 case 404:
