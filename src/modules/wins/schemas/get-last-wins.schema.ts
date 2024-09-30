@@ -22,3 +22,9 @@ export const lastWinsSchema = {
         },
     },
 }
+
+/** @deprecated */
+export const lastWinnersByCurrencySchema = {
+    ...lastWinsSchema,
+    deprecated: true,
+}

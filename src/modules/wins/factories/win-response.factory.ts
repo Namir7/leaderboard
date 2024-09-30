@@ -1,11 +1,11 @@
-import { PlayersClient } from '../../players/players.client'
 import { obfuscate } from '../../../utils/obfuscate.js'
+import { IPlayersClient } from '../../players/players.interface'
 import { WinEvent } from '../types/win-payload.type'
 import { WinResponse } from '../types/win-reponse.type'
 
 export type WinResponseFactory = (payload: WinEvent) => Promise<WinResponse>
 
-export const winResponseFactory = (players: PlayersClient) => async (
+export const winResponseFactory = (players: IPlayersClient) => async (
     payload: WinEvent,
 ): Promise<WinResponse> => {
     const playerInfo = await players.getPlayer(payload.data.playerId)

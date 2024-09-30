@@ -30,7 +30,7 @@ export class RedisQueueStorage<Entry = any> implements Queue<Entry> {
     async pop(currency: string) {
         const source = this.source(currency)
 
-        await this.redis.lpop(source)
+        await this.redis.rpop(source)
     }
 
     async getAll(currency: string) {

@@ -1,4 +1,4 @@
-export type TRMGPlayer = {
+export type TPlayer = {
     id: string
     nickname: string
     email: string

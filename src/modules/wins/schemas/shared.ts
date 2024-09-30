@@ -22,7 +22,7 @@ export const WinResponseSchema = {
             type: 'object',
             properties: {
                 amount: { type: 'integer' },
-                currency: { type: 'number' },
+                currency: { type: 'string' },
                 timestamp: { type: 'integer' },
             },
         },

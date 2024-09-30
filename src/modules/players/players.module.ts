@@ -2,9 +2,11 @@ import { PlayersClient } from './players.client.js'
 import httpClient from '../../packages/http-client/axios.js'
 import { LoggerModule } from '../../packages/logger/logger.module'
 import { ExternalClientConfig } from '../../config/includes/clients.config.js'
+import { IPlayersClient } from './players.interface.js'
+import { PlayersClientMock } from './player.client.mock.js'
 
 export type PlayersModule = {
-    client: PlayersClient
+    client: IPlayersClient
 }
 
 type Deps = {
@@ -13,9 +15,14 @@ type Deps = {
 }
 
 export const playersModule = ({ logger, config }: Deps): PlayersModule => {
-    const axios = httpClient(config)
+    let client: IPlayersClient
 
-    const client = new PlayersClient({ axios, logger: logger.instance })
+    if (config.mock) {
+        client = new PlayersClientMock()
+    } else {
+        const axios = httpClient(config)
+        client = new PlayersClient({ axios, logger: logger.instance })
+    }
 
     return { client }
 }

@@ -23,8 +23,9 @@ export class TopWinsService implements ProcessWinEvent {
 
         const lastItem = await this.storage.lastItem(currency)
         const threshold = lastItem?.amount || 0
+        const isFull = await this.storage.length(currency) === this.storage.capacity
 
-        if (amount < threshold) {
+        if (isFull && amount < threshold) {
             return
         }
 
@@ -41,7 +42,7 @@ export class TopWinsService implements ProcessWinEvent {
     }
 
     async get(currency: string): Promise<Entry[]> {
-        const sortedSet = this.storage.getAll(currency)
+        const sortedSet = await this.storage.getAll(currency)
 
         return sortedSet
     }

@@ -41,11 +41,13 @@ const topActualWins = {
     retention: parseIntervalLabel(
         process.env.TOP_ACTUAL_WINS_RETENTION_LABEL,
         ['month', 'day', 'hour'],
+        'TOP_ACTUAL_WINS_RETENTION_LABEL',
         'day',
     ),
     bucketSize: parseIntervalLabel(
-        process.env.TOP_ACTUAL_WINS_RETENTION_LABEL,
+        process.env.TOP_ACTUAL_WINS_BUCKET_SIZE_LABEL,
         ['hour', 'minute'],
+        'TOP_ACTUAL_WINS_BUCKET_SIZE_LABEL',
         'hour',
     ),
 }

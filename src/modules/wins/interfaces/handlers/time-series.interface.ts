@@ -7,4 +7,5 @@ export interface TimeSeries<Entry> {
     bucketsLength(currency: string): Promise<number>
     removeMany(upperTimestamp: number, currency: string): Promise<void>
     aggregateMax(map: (entry: Entry) => number, currency: string): Promise<number>
+    max(map: (entry: Entry) => number, currency: string): Promise<Entry>
 }

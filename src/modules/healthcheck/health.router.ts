@@ -6,7 +6,7 @@ export const healthRouter = async (srv: FastifyInstance) => {
 
     srv.route({
         method: 'GET',
-        url: '/',
+        url: '',
         schema: healthSchema,
         handler: () => controller.getHealth(),
     })

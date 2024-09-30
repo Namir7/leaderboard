@@ -39,7 +39,7 @@ export class TopActualWinsService implements ProcessWinEvent {
     }
 
     async get(currency: string) {
-        const topWin = await this.storage.aggregateMax((entry: Entry) => entry.amount, currency)
+        const topWin = await this.storage.max((entry: Entry) => entry.amount, currency)
 
         return topWin
     }

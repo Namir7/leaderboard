@@ -30,7 +30,7 @@ export class LastWinsService implements ProcessWinEvent {
     }
 
     async get(currency: string): Promise<Entry[]> {
-        const queue = this.storage.getAll(currency)
+        const queue = await this.storage.getAll(currency)
 
         return queue
     }

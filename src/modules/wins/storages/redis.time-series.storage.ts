@@ -69,6 +69,17 @@ export class RedisTimeSeriesStorage<Entry = any> implements TimeSeries<Entry> {
         return Math.max(...target)
     }
 
+    async max(map: (entry: Entry) => number, currency: string) {
+        const source = this.source(currency)
+
+        const entriesStr = await this.redis.zrange(source, 0, -1)
+        const entries: Entry[] = entriesStr.map(str => JSON.parse(str))
+
+        const max = entries.reduce((max, current) => (map(current) > (max ? map(max) : 0) ? current : max), null)
+
+        return max
+    }
+
     async bucketsLength(currency: string) {
         const source = this.source(currency)
         const length = await this.redis.zcard(source)
@@ -77,7 +88,6 @@ export class RedisTimeSeriesStorage<Entry = any> implements TimeSeries<Entry> {
     }
 
     private bucket(timestamp: number) {
-        // return Math.floor(timestamp / this.bucketSize)
         return timestamp / this.bucketSize | 0
     }
 

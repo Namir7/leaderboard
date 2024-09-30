@@ -4,7 +4,7 @@ import { BadRequest, ServiceNotAvailable } from '../../common/errors.js'
 import { Logger } from '../../packages/logger/logger.js'
 import { memoize } from '../../utils/memoize.js'
 import type { IPlayersClient } from './players.interface.js'
-import { TRMGPlayer } from './types/player.type.js'
+import { TPlayer } from './types/player.type.js'
 
 type Container = {
     axios: Axios
@@ -18,22 +18,13 @@ export class PlayersClient implements IPlayersClient {
 
     constructor({ axios, logger }: Container) {
         this.axios = axios
-        this.cache = memoize<TRMGPlayer>(this.fetchPlayer.bind(this))
+        this.cache = memoize<TPlayer>(this.fetchPlayer.bind(this))
         this.logger = logger
     }
 
     private async fetchPlayer(id: string) {
         try {
-            // const { data }: { data: TRMGPlayer } = {
-            //     data: {
-            //         email: 'example@mail.com',
-            //         avatarUrl: 'https://example.com',
-            //         id,
-            //         nickname: 'exmaple_nickname',
-            //         phone: '+79999999999',
-            //     },
-            // }
-            const { data }: { data: TRMGPlayer } = await this.axios.get(`/players/${id}`)
+            const { data }: { data: TPlayer } = await this.axios.get(`/players/${id}`)
             assert(data, new BadRequest('id is not available!'))
             return {
                 id,

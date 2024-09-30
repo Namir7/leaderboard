@@ -22,3 +22,9 @@ export const topWinsSchema = {
         },
     },
 }
+
+/** @deprecated */
+export const topWinnersByCurrencySchema = {
+    ...topWinsSchema,
+    deprecated: true,
+}

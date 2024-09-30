@@ -26,8 +26,8 @@ export const createServer = async (args: Args) => {
 
     await server.register(async (instance: FastifyInstance) => {
         // register controllers
-        instance.decorate('controller', args.winsController)
-        instance.decorate('health', args.healthController)
+        instance.decorate('winsController', args.winsController)
+        instance.decorate('healthController', args.healthController)
 
         // register plugins
         await instance.setErrorHandler(exceptionFilterPlugin)

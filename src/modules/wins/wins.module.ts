@@ -63,6 +63,9 @@ export const winsModule = ({
         topWins,
         lastWins,
         topActualWins,
+        // TODO: remove
+        redis: redis.service,
+        config,
     })
 
     const consumer = new WinsConsumer({
