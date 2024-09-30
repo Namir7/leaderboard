@@ -1,5 +1,4 @@
 import { WinsConfig } from '../../config/includes/wins.config.js'
-import { LoggerModule } from '../../packages/logger/logger.module.js'
 import { RedisModule } from '../../packages/redis/redis.module.js'
 import { PlayersModule } from '../players/players.module.js'
 import { LastWinsService } from './services/last-wins.service.js'
@@ -8,31 +7,22 @@ import { TopWinsService } from './services/top-wins.service.js'
 import { RedisQueueStorage } from './storages/redis.queue.storage.js'
 import { RedisSortedListStorage } from './storages/redis.sorted-list.storage.js'
 import { RedisTimeSeriesStorage } from './storages/redis.time-series.storage.js'
-import { WinsConsumer } from './wins.consumer.js'
 import { WinsController } from './wins.controller.js'
 
 export type WinsModule = {
     controller: WinsController
-    consumer: WinsConsumer
+    topWins: TopWinsService
+    lastWins: LastWinsService
+    topActualWins: TopActualWinsService
 }
 
 type Deps = {
-    queue: string
-    funout: string
     config: WinsConfig
     redis: RedisModule
-    logger: LoggerModule
     players: PlayersModule
 }
 
-export const winsModule = ({
-    config,
-    queue,
-    funout,
-    logger,
-    players,
-    redis,
-}: Deps): WinsModule => {
+export const winsModule = ({ config, players, redis }: Deps): WinsModule => {
     const redisSortedListPrefix = new RedisSortedListStorage({
         options: { capacity: config.topWins.capacity },
         prefix: config.topWins.redisPrefix,
@@ -68,14 +58,10 @@ export const winsModule = ({
         config,
     })
 
-    const consumer = new WinsConsumer({
-        logger: logger.instance,
-        queue,
-        funout,
+    return {
+        controller,
         topWins,
         lastWins,
         topActualWins,
-    })
-
-    return { controller, consumer }
+    }
 }

@@ -1,8 +1,9 @@
 /* DEPRICATED */
 
 import knex from 'knex'
+import { DbConfig } from '../../config/includes/db.config'
 
-export default connection => knex({
+export const connectDb = (connection: DbConfig) => knex({
     client: 'postgres',
     connection,
     pool: { min: 1, max: 4 },
