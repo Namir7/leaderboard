@@ -1,12 +1,11 @@
-export type HealthConfig = {
-    games: {
-        host: string
-        port: string
-    }
-    users: {
-        host: string
-        port: string
-    }
+export type ExternalClientConfig = {
+    host: string
+    port: string
+}
+
+export type ClientsConfig = {
+    games: ExternalClientConfig
+    users: ExternalClientConfig
 }
 
 const games = {
@@ -19,7 +18,7 @@ const users = {
     port: process.env.HEALTH_USERS_PORT ?? '80',
 }
 
-export const healthConfig: HealthConfig = {
+export const clientsConfig: ClientsConfig = {
     games,
     users,
 }

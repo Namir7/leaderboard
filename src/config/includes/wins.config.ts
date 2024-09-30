@@ -1,4 +1,4 @@
-import { parseIntervalLabel } from '../../utils/parse-interval-label'
+import { parseIntervalLabel } from '../../utils/parse-interval-label.js'
 
 type TopWins = {
     redisPrefix: string

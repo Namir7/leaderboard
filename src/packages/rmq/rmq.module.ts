@@ -1,7 +1,7 @@
 import { Channel } from 'amqplib'
-import { RmqConfig } from '../../config/includes/rmq.config'
-import { createChannel } from './rmq'
-import { LoggerModule } from '../logger/logger.module'
+import { RmqConfig } from '../../config/includes/rmq.config.js'
+import { createChannel } from './rmq.js'
+import { LoggerModule } from '../logger/logger.module.js'
 
 export type RmqModule = {
     channel: Channel

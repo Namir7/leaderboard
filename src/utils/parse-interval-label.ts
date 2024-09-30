@@ -1,4 +1,4 @@
-import { intervals } from '../common/intervals'
+import { intervals } from '../common/intervals.js'
 
 type Interval = 'year' | 'month' | 'day' | 'hour' | 'minute' | 'second'
 

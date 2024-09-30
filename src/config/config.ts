@@ -1,10 +1,10 @@
-import { appConfig } from './includes/app.config'
-import { dbConfig } from './includes/db.config'
-import { healthConfig } from './includes/health.config'
-import { queuesConfig } from './includes/queues.config'
-import { redisConfig } from './includes/redis.config'
-import { rmqConfig } from './includes/rmq.config'
-import { winsConfig } from './includes/wins.config'
+import { appConfig } from './includes/app.config.js'
+import { dbConfig } from './includes/db.config.js'
+import { clientsConfig } from './includes/clients.config.js'
+import { queuesConfig } from './includes/queues.config.js'
+import { redisConfig } from './includes/redis.config.js'
+import { rmqConfig } from './includes/rmq.config.js'
+import { winsConfig } from './includes/wins.config.js'
 
 export const config = {
     app: appConfig,
@@ -12,7 +12,7 @@ export const config = {
     redis: redisConfig,
     rmq: rmqConfig,
     wins: winsConfig,
-    health: healthConfig,
+    clients: clientsConfig,
     queues: queuesConfig,
 }
 

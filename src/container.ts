@@ -22,18 +22,11 @@ type Container = {
 
 const logger = loggerModule({ config: { level: config.app.logLevel } })
 const redis = redisModule({ config: config.redis })
-const rmq = await rmqModule({
-    config: config.rmq,
-    logger,
-})
+const rmq = await rmqModule({ config: config.rmq, logger })
 
-const healthcheck = healthcheckModule()
-const players = playersModule({ logger })
-const notifications = notificationsModule({
-    queue: config.queues.notifications,
-    rmq,
-    logger,
-})
+const healthcheck = healthcheckModule({ config: config.clients })
+const players = playersModule({ logger, config: config.clients.users })
+const notifications = notificationsModule({ queue: config.queues.notifications, rmq, logger })
 const wins = winsModule({
     config: winsConfig,
     queue: config.queues.wins,

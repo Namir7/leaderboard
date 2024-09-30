@@ -2,29 +2,33 @@ import { container } from './container.js'
 import { createServer } from './server.js'
 
 const {
-    channel,
+    config,
+    rmq,
     logger,
-    httpOpts,
-    nodeEnv,
     healthcheck,
     wins,
 } = container
 
 const bootstrap = async () => {
+    const { host, port, nodeEnv } = config.app
+
+    const healthController = healthcheck.controller
+    const winsController = wins.controller
+
     const server = await createServer({
         nodeEnv,
         logger: logger.instance,
-        healthController: healthcheck.controller,
-        winsController: wins.controller,
+        healthController,
+        winsController,
     })
 
     try {
-        server.listen(httpOpts)
+        server.listen({ host, port })
 
-        await wins.consumer.bindChannel(channel)
+        await wins.consumer.bindChannel(rmq.channel)
         await wins.consumer.listen()
 
-        logger.instance.warn(`http-server listening on port ${httpOpts.port}`)
+        logger.instance.warn(`http-server listening on port ${port}`)
     } catch (error) {
         logger.instance.fatal(error)
     }
