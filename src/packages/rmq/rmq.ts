@@ -1,14 +1,8 @@
 import amqp, { Channel } from 'amqplib'
+import { RmqConfig } from '../../config/includes/rmq.config'
 
-type Options = {
-    user: string
-    pass: string
-    host: string
-    port: number
-}
-
-export const createChannel = async ({ user, pass, host, port }: Options): Promise<Channel> => {
-    const url = `amqp://${user}:${pass}@${host}:${port}`
+export const createChannel = async ({ username, password, host, port }: RmqConfig): Promise<Channel> => {
+    const url = `amqp://${username}:${password}@${host}:${port}`
     const connection = await amqp.connect(url)
     return connection.createChannel()
 }

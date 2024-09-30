@@ -16,12 +16,7 @@ export const rmqModule = async ({ config, logger }: Deps): Promise<RmqModule> =>
     // eslint-disable-next-line
     const channel = await (async () => {
         try {
-            const c = await createChannel({
-                host: config.host,
-                port: config.port,
-                user: config.username,
-                pass: config.password,
-            })
+            const c = await createChannel(config)
 
             return c
         } catch (e) {
