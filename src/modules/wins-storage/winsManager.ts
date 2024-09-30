@@ -1,3 +1,5 @@
+/* DEPRICATED */
+
 export interface IWinsManager {
   saveNewRecord(data: { currency: string, amount: number, playerId: string }) : Promise<any>
 }

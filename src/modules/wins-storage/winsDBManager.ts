@@ -1,3 +1,5 @@
+/* DEPRICATED */
+
 export class WinsDBManager {
     knex
     table = 'wins'

@@ -7,6 +7,7 @@ import { TopActualWinsService } from './services/top-actual-wins.service'
 
 type Container = {
     queue: string
+    funout: string
     logger: Logger
 
     topWins: TopWinsService
@@ -20,6 +21,7 @@ interface Consumer {
 
 export class WinsConsumer implements Consumer {
     private queue: string
+    private funout: string
     private channel: Channel
     private logger: Logger
 
@@ -29,6 +31,7 @@ export class WinsConsumer implements Consumer {
 
     constructor(container: Container) {
         this.queue = container.queue
+        this.funout = container.funout
         this.logger = container.logger
 
         this.topWins = container.topWins
@@ -39,7 +42,7 @@ export class WinsConsumer implements Consumer {
     async bindChannel(channel: Channel) {
         try {
             await channel.assertQueue(this.queue, { durable: true })
-            await channel.bindQueue(this.queue, 'fanout-events-exchange', '')
+            await channel.bindQueue(this.queue, this.funout, '')
 
             this.channel = channel
         } catch (error) {

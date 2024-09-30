@@ -1,4 +1,4 @@
-import { day, hour } from '../../common/time.js'
+import { WinsConfig } from '../../config/includes/wins.config.js'
 import { LoggerModule } from '../../packages/logger/logger.module.js'
 import { RedisModule } from '../../packages/redis/redis.module.js'
 import { PlayersModule } from '../players/players.module.js'
@@ -18,37 +18,39 @@ export type WinsModule = {
 
 type Deps = {
     queue: string
+    funout: string
+    config: WinsConfig
     redis: RedisModule
     logger: LoggerModule
     players: PlayersModule
 }
 
-const sortedListPrefix = 'leaderboard_top_wins_'
-const queuePrefix = 'leaderboard_last_wins_'
-const timeSeriesPrefix = 'leaderboard_top_recent_wins_'
-
-const retention = day
-const bucketSize = hour
-
-export const winsModule = ({ logger, queue, players, redis }: Deps): WinsModule => {
+export const winsModule = ({
+    config,
+    queue,
+    funout,
+    logger,
+    players,
+    redis,
+}: Deps): WinsModule => {
     const redisSortedListPrefix = new RedisSortedListStorage({
-        options: { capacity: 100 },
-        prefix: sortedListPrefix,
+        options: { capacity: config.topWins.capacity },
+        prefix: config.topWins.redisPrefix,
         redis: redis.instance,
     })
 
     const redisQueueStorage = new RedisQueueStorage({
-        options: { capacity: 100 },
-        prefix: queuePrefix,
+        options: { capacity: config.lastWins.capacity },
+        prefix: config.lastWins.redisPrefix,
         redis: redis.instance,
     })
 
     const redisTimeSeriesStorage = new RedisTimeSeriesStorage({
-        prefix: timeSeriesPrefix,
+        prefix: config.topActualWins.redisPrefix,
         redis: redis.instance,
         options: {
-            retention,
-            bucketSize,
+            retention: config.topActualWins.retention,
+            bucketSize: config.topActualWins.bucketSize,
         },
     })
 
@@ -66,6 +68,7 @@ export const winsModule = ({ logger, queue, players, redis }: Deps): WinsModule 
     const consumer = new WinsConsumer({
         logger: logger.instance,
         queue,
+        funout,
         topWins,
         lastWins,
         topActualWins,

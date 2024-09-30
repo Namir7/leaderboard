@@ -1,11 +1,5 @@
 import Redis from 'ioredis'
-
-export type RedisConfig = {
-    username: string
-    password: string
-    host: string
-    port: number
-}
+import { RedisConfig } from '../../config/includes/redis.config.js'
 
 export const createRedisInstance = (config: RedisConfig) => new Redis({
     host: config.host,

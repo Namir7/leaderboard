@@ -1,3 +1,5 @@
+/* DEPRICATED */
+
 import knex from 'knex'
 
 export default connection => knex({
