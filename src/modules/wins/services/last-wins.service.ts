@@ -1,9 +1,9 @@
 import { ProcessWinEvent } from '../interfaces/process-win.interface'
-import { WinEvent } from '../types/win-payload.type'
+import { WinMessage } from '../types/win-payload.type'
 import { Queue } from '../interfaces/handlers/queue.interface'
 
 type Entry = {
-    payload: WinEvent
+    payload: WinMessage
 }
 
 type Container = {
@@ -17,7 +17,7 @@ export class LastWinsService implements ProcessWinEvent {
         this.storage = container.storage
     }
 
-    async process(payload: WinEvent) {
+    async process(payload: WinMessage) {
         const { currency } = payload.data
         const entry = { payload }
 

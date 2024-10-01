@@ -5,6 +5,7 @@ import { queuesConfig } from './includes/queues.config.js'
 import { redisConfig } from './includes/redis.config.js'
 import { rmqConfig } from './includes/rmq.config.js'
 import { winsConfig } from './includes/wins.config.js'
+import { notificationsConfig } from './includes/notifications.config.js'
 
 export const config = {
     app: appConfig,
@@ -14,6 +15,7 @@ export const config = {
     wins: winsConfig,
     clients: clientsConfig,
     queues: queuesConfig,
+    notifications: notificationsConfig,
 }
 
 export type Config = typeof config

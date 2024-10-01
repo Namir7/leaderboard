@@ -3,11 +3,10 @@ import { createServer } from './server.js'
 
 const {
     config,
-    rmq,
     logger,
     healthcheck,
     wins,
-    games,
+    messageBroker,
 } = container
 
 const bootstrap = async () => {
@@ -15,8 +14,7 @@ const bootstrap = async () => {
 
     const healthController = healthcheck.controller
     const winsController = wins.controller
-
-    const { consumer } = games
+    const { broker } = messageBroker
 
     const server = await createServer({
         nodeEnv,
@@ -27,9 +25,8 @@ const bootstrap = async () => {
 
     try {
         server.listen({ host, port })
-
-        await consumer.bindChannel(rmq.channel)
-        await consumer.listen()
+        await broker.connect(config.rmq)
+        await broker.listen()
 
         logger.instance.warn(`http-server listening on port ${port}`)
     } catch (error) {

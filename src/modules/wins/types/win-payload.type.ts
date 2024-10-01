@@ -14,7 +14,7 @@ export type WinPayloadData = {
     currency: string
 }
 
-export type WinEvent = {
+export type WinMessage = {
     type: 'playerWin'
     data: WinPayloadData
     timestamp: number

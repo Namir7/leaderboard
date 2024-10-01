@@ -1,10 +1,10 @@
 import { ProcessWinEvent } from '../interfaces/process-win.interface'
-import { WinEvent } from '../types/win-payload.type'
+import { WinMessage } from '../types/win-payload.type'
 import { SortedList } from '../interfaces/handlers/sorted-list.interface'
 
 type Entry = {
     amount: number,
-    payload: WinEvent
+    payload: WinMessage
 }
 
 type Container = {
@@ -18,7 +18,7 @@ export class TopWinsService implements ProcessWinEvent {
         this.storage = container.storage
     }
 
-    async process(payload: WinEvent) {
+    async process(payload: WinMessage) {
         const { currency, amount } = payload.data
 
         const lastItem = await this.storage.lastItem(currency)

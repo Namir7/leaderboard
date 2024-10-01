@@ -1,0 +1,147 @@
+import amqp, { Channel, Connection, ConsumeMessage } from 'amqplib'
+import { Logger } from '../../packages/logger/logger.js'
+import { RmqConfig } from '../../config/includes/rmq.config.js'
+import { sleep } from '../../utils/sleep.js'
+import { AmqpQueue } from './types/queue.type.js'
+
+type MessageConsumer = {
+    queue: string
+    eventName: string
+    handler: (...args: any[]) => any
+}
+
+type Container = {
+    queues: AmqpQueue[]
+    fanoutQueue: string
+    logger: Logger
+}
+
+export class MessageBroker {
+    private consumeQueues: string[] = []
+
+    private connection: Connection
+    private channel: Channel
+    private consumers: MessageConsumer[] = []
+
+    private logger: Logger
+
+    // used only while bind queues ( inside connect )
+    private _queues: AmqpQueue[]
+    private _fanoutQueue: string
+
+    constructor(container: Container) {
+        this.logger = container.logger
+        this._queues = container.queues
+        this._fanoutQueue = container.fanoutQueue
+
+        this.consumeQueues = container.queues
+            .filter(({ direction }) => direction === 'consumer')
+            .map(({ name }) => name)
+    }
+
+    async connect(config: RmqConfig) {
+        const { username, password, host, port, retryTimeout } = config
+        const url = `amqp://${username}:${password}@${host}:${port}`
+
+        try {
+            this.connection = await amqp.connect(url)
+
+            this.channel = await this.connection.createChannel()
+        } catch (error) {
+            this.logger.error('Error while amqp connect')
+            await sleep(retryTimeout)
+            await this.connect(config)
+        }
+
+        /* eslint-disable-next-line */
+        for (const queue of this._queues) {
+            const { name, bindFanout, opts } = queue
+
+            await this.channel.assertQueue(name, opts)
+
+            if (bindFanout) {
+                await this.channel.bindQueue(name, this._fanoutQueue, '')
+            }
+        }
+
+        this.logger.warn('Message broker Connected')
+
+        this.connection.on('close', async () => {
+            this.logger.info('Amqp connection closed')
+            await sleep(retryTimeout)
+            await this.connect(config)
+            await this.listen()
+        })
+    }
+
+    async listen() {
+        try {
+            if (!this.channel) return
+
+            this.consumeQueues.forEach(queue => {
+                this.channel.consume(queue, this.handleMessage(queue), { noAck: true })
+            })
+        } catch (err: any) {
+            this.logger.error(`Error while listen queue: ${JSON.stringify(err)}`)
+        }
+    }
+
+    registerConsumer<P>(
+        queue: string,
+        eventName: string,
+        handler: (payload: P) => void | Promise<void>,
+    ): void {
+        if (!this.consumeQueues.includes(queue)) {
+            throw new Error(`Unknown queue provided: ${queue}`)
+        }
+
+        this.consumers.push({
+            eventName,
+            queue,
+            handler,
+        })
+    }
+
+    async sendMessage<P>(queue: string, payload: P) {
+        try {
+            if (!this.channel) return
+
+            const data = JSON.stringify(payload)
+            const buffer = Buffer.from(data)
+
+            await this.channel.sendToQueue(queue, buffer)
+        } catch (error) {
+            const payloadStr = JSON.stringify(payload)
+
+            this.logger.error(`Error while sending message to ${queue}. Payload: ${payloadStr}`)
+        }
+    }
+
+    /**
+     * @description returns function to pass inside channel.consume()
+    */
+    private handleMessage(queue: string): (msg: ConsumeMessage) => Promise<void> {
+        return async (msg: ConsumeMessage) => {
+            try {
+                const payload = this.parseMessage(msg)
+                const consumers = this.consumers.filter(
+                    consumer => consumer.eventName === payload.type && queue === consumer.queue,
+                )
+
+                /* eslint-disable-next-line */
+                for (const { handler } of consumers) {
+                    await handler(payload)
+                }
+            } catch (error) {
+                const content = msg.content.toString()
+
+                this.logger.error(`Error while handle message: ${error}, ${content}`)
+            }
+        }
+    }
+
+    /* eslint-disable-next-line class-methods-use-this */
+    private parseMessage(msg: ConsumeMessage) {
+        return JSON.parse(msg.content.toString())
+    }
+}

@@ -1,5 +1,7 @@
 import { WinsConfig } from '../../config/includes/wins.config.js'
 import { RedisModule } from '../../packages/redis/redis.module.js'
+import { Messages } from '../message-broker/enums/messages.enum.js'
+import { MessageBrokerModule } from '../message-broker/message-broker.module.js'
 import { PlayersModule } from '../players/players.module.js'
 import { LastWinsService } from './services/last-wins.service.js'
 import { TopActualWinsService } from './services/top-actual-wins.service.js'
@@ -7,6 +9,7 @@ import { TopWinsService } from './services/top-wins.service.js'
 import { RedisQueueStorage } from './storages/redis.queue.storage.js'
 import { RedisSortedListStorage } from './storages/redis.sorted-list.storage.js'
 import { RedisTimeSeriesStorage } from './storages/redis.time-series.storage.js'
+import { WinMessage } from './types/win-payload.type.js'
 import { WinsController } from './wins.controller.js'
 
 export type WinsModule = {
@@ -17,12 +20,16 @@ export type WinsModule = {
 }
 
 type Deps = {
+    consumeQueue: string
     config: WinsConfig
     redis: RedisModule
     players: PlayersModule
+    messageBroker: MessageBrokerModule
 }
 
-export const winsModule = ({ config, players, redis }: Deps): WinsModule => {
+export const winsModule = (deps: Deps): WinsModule => {
+    const { consumeQueue, config, players, redis, messageBroker } = deps
+
     const redisSortedListPrefix = new RedisSortedListStorage({
         options: { capacity: config.topWins.capacity },
         prefix: config.topWins.redisPrefix,
@@ -57,6 +64,16 @@ export const winsModule = ({ config, players, redis }: Deps): WinsModule => {
         redis: redis.service,
         config,
     })
+
+    messageBroker.broker.registerConsumer<WinMessage>(
+        consumeQueue,
+        Messages.PLAYER_WIN,
+        async (payload: WinMessage) => {
+            await topWins.process(payload)
+            await lastWins.process(payload)
+            await topActualWins.process(payload)
+        },
+    )
 
     return {
         controller,

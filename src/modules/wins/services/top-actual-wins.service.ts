@@ -1,10 +1,10 @@
 import { TimeSeries } from '../interfaces/handlers/time-series.interface'
 import { ProcessWinEvent } from '../interfaces/process-win.interface'
-import { WinEvent } from '../types/win-payload.type'
+import { WinMessage } from '../types/win-payload.type'
 
 type Entry = {
     amount: number
-    payload: WinEvent
+    payload: WinMessage
 }
 
 type Container = {
@@ -18,7 +18,7 @@ export class TopActualWinsService implements ProcessWinEvent {
         this.storage = container.storage
     }
 
-    async process(payload: WinEvent) {
+    async process(payload: WinMessage) {
         const entry = await this.storage.get(payload.timestamp, payload.data.currency)
 
         if (entry && payload.data.amount < entry.amount) {

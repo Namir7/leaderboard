@@ -1,44 +1,57 @@
-import { Channel } from 'amqplib'
-import { Logger } from '../../packages/logger/logger'
+import { Logger } from '../../packages/logger/logger.js'
+import { Messages } from '../message-broker/enums/messages.enum.js'
+import { MessageBroker } from '../message-broker/message-broker.js'
+import { IPlayersClient } from '../players/players.interface.js'
+import { winResponseFactory, WinResponseFactory } from '../wins/factories/win-response.factory.js'
+import { WinMessage } from '../wins/types/win-payload.type.js'
 import { WinResponse } from '../wins/types/win-reponse.type.js'
-import type { INotificationsService } from './notifications.interface.js'
 
 type Container = {
-    queue: string
-    channel: Channel,
-    logger: Logger,
+    recipients: string[]
+    publishQueue: string
+    logger: Logger
+    messageBroker: MessageBroker
+    playersClient: IPlayersClient
 }
 
-export class NotificationsService implements INotificationsService {
-    private queue: string
-    private channel: Channel
+export class NotificationsService {
+    private publishQueue: string
     private logger: Logger
+    private messageBroker: MessageBroker
+    private recipients: string[]
+
+    private response: WinResponseFactory
 
     constructor(container: Container) {
-        this.queue = container.queue
-        this.channel = container.channel
+        this.publishQueue = container.publishQueue
+        this.recipients = container.recipients
+
         this.logger = container.logger
+        this.messageBroker = container.messageBroker
+
+        this.response = winResponseFactory(container.playersClient)
     }
 
-    async createNotification({ recipients, winner }: {
-        recipients: Array<string>,
-        winner: WinResponse
-    }) {
-        try {
-            await this.channel.assertQueue(this.queue)
-            const data = JSON.stringify({
-                role: recipients,
-                payload: {
-                    type: 'NEW_WINNER_BY_CURRENCY',
-                    data: winner,
-                },
-            })
-            const buffer = Buffer.from(data)
-            this.channel.sendToQueue(this.queue, buffer)
-            this.logger.warn(`send notifications for ${JSON.stringify(recipients)}`)
-            this.logger.warn(data)
-        } catch (err) {
-            this.logger.error(err)
+    async handleMessage(payload: WinMessage) {
+        const win = await this.response(payload)
+
+        await this.sendNotification(win)
+    }
+
+    async sendNotification(win: WinResponse) {
+        const message = {
+            role: this.recipients,
+            payload: {
+                type: Messages.NOTIFY_WIN,
+                data: win,
+            },
         }
+
+        await this.messageBroker.sendMessage(this.publishQueue, message)
+
+        const recipientsStr = JSON.stringify(this.recipients)
+        const msgStr = JSON.stringify(message)
+
+        this.logger.warn(`Sent notification for ${recipientsStr}. Message: ${msgStr}`)
     }
 }
