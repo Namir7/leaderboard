@@ -6,4 +6,5 @@ export const createRedisInstance = (config: RedisConfig) => new Redis({
     port: config.port,
     username: config.username,
     password: config.password,
+    db: config.db,
 })

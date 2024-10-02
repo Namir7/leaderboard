@@ -9,10 +9,11 @@ const file = resolve(process.env.FILE)
 const capacity = Number(process.env.CAPACITY) || 10
 const redisPrefix = process.env.REDIS_PREFIX || 'leaderboard_top_wins_'
 
-const redisHost = process.env.REDIS_HOST || '127.0.0.1'
+const redisHost = process.env.REDIS_HOST || '0.0.0.0'
 const redisPort = Number(process.env.REDIS_PORT) || 6379
 const redisUsername = process.env.REDIS_USERNAME
 const redisPassword = process.env.REDIS_USERNAME
+const redisDb = Number(process.env.REDIS_DB) || 0
 
 if (!file) {
     throw new Error('No file defined')
@@ -30,6 +31,7 @@ const main = async () => {
             port: redisPort,
             username: redisUsername,
             password: redisPassword,
+            db: redisDb,
         })
 
         for (const [currency, entries] of Object.entries(winsMap)) {

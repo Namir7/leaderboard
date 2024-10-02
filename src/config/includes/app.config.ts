@@ -9,7 +9,7 @@ export type AppConfig = {
 const nodeEnv = process.env.NODE_ENV ?? 'prod'
 const logLevel = process.env.LOG_LEVEL ?? 'warn'
 
-const host = process.env.HTTP_HOST ?? '127.0.0.1'
+const host = process.env.HTTP_HOST ?? '0.0.0.0'
 const port = Number(process.env.HTTP_PORT ?? 80)
 
 export const appConfig: AppConfig = {
