@@ -4,5 +4,5 @@ export type AmqpQueue = {
     name: string
     direction: 'consumer' | 'publisher'
     opts?: Options.AssertQueue
-    bindFanout?: boolean
+    // bindFanout?: boolean
 }

@@ -3,7 +3,7 @@ import { AmqpQueue } from '../../modules/message-broker/types/queue.type'
 export type QueuesConfig = {
     notifications: AmqpQueue
     wins: AmqpQueue
-    fanoutName: string
+    // fanoutName: string
 }
 
 const notifications: AmqpQueue = {
@@ -12,13 +12,13 @@ const notifications: AmqpQueue = {
 }
 
 const wins: AmqpQueue = {
-    name: process.env.WINS_QUEUE || 'win-event-consumer-queue-1',
+    name: process.env.WINS_QUEUE || 'win-event-consumer.events',
     direction: 'consumer',
     opts: { durable: true },
-    bindFanout: false,
+    // bindFanout: false,
 }
 
-const fanoutName = process.env.WINS_FUNOUT_QUEUE || 'fanout-events-exchange'
+// const fanoutName = process.env.WINS_FUNOUT_QUEUE || 'fanout-events-exchange'
 
 // const notifications = process.env.NOTIFICATIONS_QUEUE || 'notifications.role'
 // const wins = process.env.WINS_QUEUE || 'win-event-consumer-queue-1'
@@ -27,5 +27,5 @@ const fanoutName = process.env.WINS_FUNOUT_QUEUE || 'fanout-events-exchange'
 export const queuesConfig: QueuesConfig = {
     notifications,
     wins,
-    fanoutName,
+    // fanoutName,
 }

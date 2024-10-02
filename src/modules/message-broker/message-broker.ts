@@ -55,13 +55,9 @@ export class MessageBroker {
 
         /* eslint-disable-next-line */
         for (const queue of this._queues) {
-            const { name, bindFanout, opts } = queue
+            const { name, opts } = queue
 
             await this.channel.assertQueue(name, opts)
-
-            if (bindFanout) {
-                await this.channel.bindQueue(name, this._fanoutQueue, '')
-            }
         }
 
         this.logger.warn('Message broker Connected')
