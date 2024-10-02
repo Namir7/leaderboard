@@ -127,6 +127,8 @@ export class MessageBroker {
         return async (msg: ConsumeMessage) => {
             try {
                 const payload = this.parseMessage(msg)
+
+                this.logger.warn(`Got message from rmq: ${JSON.stringify(payload)}`)
                 const consumers = this.resolvers.filter(
                     consumer => consumer.eventName === payload.type && queue === consumer.queue,
                 )
