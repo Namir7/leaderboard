@@ -25,8 +25,8 @@ type Container = {
 const logger = loggerModule({ config: { level: config.app.logLevel } })
 const redis = redisModule({ config: config.redis })
 const messageBroker = messageBrokerModule({
-    queues: [config.queues.wins, config.queues.notifications],
-    fanoutQueue: config.queues.fanoutName,
+    queues: [config.messageBroker.wins],
+    exchangers: [config.messageBroker.notifications],
     logger,
 })
 
@@ -34,21 +34,21 @@ const healthcheck = healthcheckModule({ config: config.clients })
 const players = playersModule({ logger, config: config.clients.users })
 const notifications = notificationsModule({
     config: config.notifications,
-    consumeQueue: config.queues.wins.name,
-    publishQueue: config.queues.notifications.name,
+    consumeQueue: config.messageBroker.wins.name,
+    publishExchanger: config.messageBroker.notifications.name,
     logger,
     messageBroker,
     players,
 })
 const wins = winsModule({
-    consumeQueue: config.queues.wins.name,
+    consumeQueue: config.messageBroker.wins.name,
     config: winsConfig,
     players,
     redis,
     messageBroker,
 })
 const winsManager = winsManagerModule({
-    consumeQueue: config.queues.wins.name,
+    consumeQueue: config.messageBroker.wins.name,
     dbConfig: config.db,
     messageBroker,
 })

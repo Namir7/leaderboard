@@ -1,6 +1,6 @@
 import { LoggerModule } from '../../packages/logger/logger.module.js'
 import { MessageBroker } from './message-broker.js'
-import { AmqpQueue } from './types/queue.type.js'
+import { AmpqExchanger, AmqpQueue } from './types/queue.type.js'
 
 export type MessageBrokerModule = {
     broker: MessageBroker
@@ -8,16 +8,16 @@ export type MessageBrokerModule = {
 
 type Deps = {
     queues: AmqpQueue[]
-    fanoutQueue: string
+    exchangers: AmpqExchanger[]
     logger: LoggerModule
 }
 
 export const messageBrokerModule = ({
     queues,
-    fanoutQueue,
+    exchangers,
     logger,
 }: Deps): MessageBrokerModule => {
-    const broker = new MessageBroker({ fanoutQueue, queues, logger: logger.instance })
+    const broker = new MessageBroker({ queues, exchangers, logger: logger.instance })
 
     return { broker }
 }

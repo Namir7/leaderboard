@@ -13,24 +13,24 @@ export type NotificationsModule = {
 type Deps = {
     config: NotificationsConfig
     consumeQueue: string
-    publishQueue: string
+    publishExchanger: string
     logger: LoggerModule
     messageBroker: MessageBrokerModule
     players: PlayersModule
 }
 
 export const notificationsModule = (deps: Deps): NotificationsModule => {
-    const { consumeQueue, publishQueue, logger, messageBroker, config, players } = deps
+    const { consumeQueue, publishExchanger, logger, messageBroker, config, players } = deps
 
     const service = new NotificationsService({
         recipients: config.recipients,
-        publishQueue,
         logger: logger.instance,
         messageBroker: messageBroker.broker,
         playersClient: players.client,
+        publishExchanger,
     })
 
-    messageBroker.broker.registerConsumer<WinMessage>(
+    messageBroker.broker.registerResolver<WinMessage>(
         consumeQueue,
         Messages.PLAYER_WIN,
         async (payload: WinMessage) => {

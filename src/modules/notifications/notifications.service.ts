@@ -8,13 +8,15 @@ import { WinResponse } from '../wins/types/win-reponse.type.js'
 
 type Container = {
     recipients: string[]
-    publishQueue: string
+    publishExchanger: string
     logger: Logger
     messageBroker: MessageBroker
     playersClient: IPlayersClient
 }
 
 export class NotificationsService {
+    private routingKey = 'role'
+
     private publishQueue: string
     private logger: Logger
     private messageBroker: MessageBroker
@@ -23,7 +25,7 @@ export class NotificationsService {
     private response: WinResponseFactory
 
     constructor(container: Container) {
-        this.publishQueue = container.publishQueue
+        this.publishQueue = container.publishExchanger
         this.recipients = container.recipients
 
         this.logger = container.logger
@@ -47,7 +49,7 @@ export class NotificationsService {
             },
         }
 
-        await this.messageBroker.sendMessage(this.publishQueue, message)
+        await this.messageBroker.sendMessage(this.publishQueue, this.routingKey, message)
 
         const recipientsStr = JSON.stringify(this.recipients)
         const msgStr = JSON.stringify(message)

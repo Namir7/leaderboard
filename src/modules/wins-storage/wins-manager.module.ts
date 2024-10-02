@@ -24,7 +24,7 @@ export const winsManagerModule = ({ consumeQueue, dbConfig, messageBroker }: Dep
     const storage = new WinsDBManager(connection)
     const manager = new WinsManager(storage)
 
-    messageBroker.broker.registerConsumer<WinMessage>(
+    messageBroker.broker.registerResolver<WinMessage>(
         consumeQueue,
         Messages.PLAYER_WIN,
         async (payload: WinMessage) => {

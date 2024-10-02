@@ -65,7 +65,7 @@ export const winsModule = (deps: Deps): WinsModule => {
         config,
     })
 
-    messageBroker.broker.registerConsumer<WinMessage>(
+    messageBroker.broker.registerResolver<WinMessage>(
         consumeQueue,
         Messages.PLAYER_WIN,
         async (payload: WinMessage) => {

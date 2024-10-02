@@ -2,9 +2,9 @@ import amqp, { Channel, Connection, ConsumeMessage } from 'amqplib'
 import { Logger } from '../../packages/logger/logger.js'
 import { RmqConfig } from '../../config/includes/rmq.config.js'
 import { sleep } from '../../utils/sleep.js'
-import { AmqpQueue } from './types/queue.type.js'
+import { AmpqExchanger, AmqpQueue } from './types/queue.type.js'
 
-type MessageConsumer = {
+type MessageResolver = {
     queue: string
     eventName: string
     handler: (...args: any[]) => any
@@ -12,31 +12,31 @@ type MessageConsumer = {
 
 type Container = {
     queues: AmqpQueue[]
-    fanoutQueue: string
+    exchangers: AmpqExchanger[]
     logger: Logger
 }
 
 export class MessageBroker {
     private consumeQueues: string[] = []
+    private publishExchangers: string[] = []
 
     private connection: Connection
     private channel: Channel
-    private consumers: MessageConsumer[] = []
+    private resolvers: MessageResolver[] = []
 
     private logger: Logger
 
     // used only while bind queues ( inside connect )
     private _queues: AmqpQueue[]
-    private _fanoutQueue: string
+    private _exchangers: AmpqExchanger[]
 
     constructor(container: Container) {
         this.logger = container.logger
         this._queues = container.queues
-        this._fanoutQueue = container.fanoutQueue
+        this._exchangers = container.exchangers
 
-        this.consumeQueues = container.queues
-            .filter(({ direction }) => direction === 'consumer')
-            .map(({ name }) => name)
+        this.consumeQueues = container.queues.map(({ name }) => name)
+        this.publishExchangers = container.exchangers.map(({ name }) => name)
     }
 
     async connect(config: RmqConfig) {
@@ -54,10 +54,13 @@ export class MessageBroker {
         }
 
         /* eslint-disable-next-line */
-        for (const queue of this._queues) {
-            const { name, opts } = queue
-
+        for (const { name, opts } of this._queues) {
             await this.channel.assertQueue(name, opts)
+        }
+
+        /* eslint-disable-next-line */
+        for (const { name, type, opts } of this._exchangers) {
+            await this.channel.assertExchange(name, type, opts)
         }
 
         this.logger.warn('Message broker Connected')
@@ -82,7 +85,7 @@ export class MessageBroker {
         }
     }
 
-    registerConsumer<P>(
+    registerResolver<P>(
         queue: string,
         eventName: string,
         handler: (payload: P) => void | Promise<void>,
@@ -91,25 +94,29 @@ export class MessageBroker {
             throw new Error(`Unknown queue provided: ${queue}`)
         }
 
-        this.consumers.push({
+        this.resolvers.push({
             eventName,
             queue,
             handler,
         })
     }
 
-    async sendMessage<P>(queue: string, payload: P) {
+    async sendMessage<P>(exchanger: string, routingKey: string, payload: P) {
+        if (!this.publishExchangers.includes(exchanger)) {
+            throw new Error(`Exchanger not defined: ${exchanger}`)
+        }
+
         try {
             if (!this.channel) return
 
             const data = JSON.stringify(payload)
             const buffer = Buffer.from(data)
 
-            await this.channel.sendToQueue(queue, buffer)
+            await this.channel.publish(exchanger, routingKey, buffer)
         } catch (error) {
             const payloadStr = JSON.stringify(payload)
 
-            this.logger.error(`Error while sending message to ${queue}. Payload: ${payloadStr}`)
+            this.logger.error(`Error while sending message to ${exchanger}. Payload: ${payloadStr}`)
         }
     }
 
@@ -120,7 +127,7 @@ export class MessageBroker {
         return async (msg: ConsumeMessage) => {
             try {
                 const payload = this.parseMessage(msg)
-                const consumers = this.consumers.filter(
+                const consumers = this.resolvers.filter(
                     consumer => consumer.eventName === payload.type && queue === consumer.queue,
                 )
 

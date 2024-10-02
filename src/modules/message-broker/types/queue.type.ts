@@ -2,7 +2,11 @@ import { Options } from 'amqplib'
 
 export type AmqpQueue = {
     name: string
-    direction: 'consumer' | 'publisher'
     opts?: Options.AssertQueue
-    // bindFanout?: boolean
+}
+
+export type AmpqExchanger = {
+    name: string
+    type: 'direct' | 'topic' | 'headers' | 'fanout'
+    opts?: Options.AssertExchange
 }
