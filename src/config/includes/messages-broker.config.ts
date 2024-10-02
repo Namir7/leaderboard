@@ -8,7 +8,7 @@ export type QueuesConfig = {
 const notifications: AmpqExchanger = {
     name: process.env.NOTIFICATIONS_EXCHANGER || 'notifications',
     type: 'direct',
-    opts: {},
+    opts: { durable: false },
 }
 
 const wins: AmqpQueue = {
