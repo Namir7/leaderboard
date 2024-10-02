@@ -19,22 +19,20 @@ export class TopActualWinsService implements ProcessWinEvent {
     }
 
     async process(payload: WinMessage) {
-        const entry = await this.storage.get(payload.timestamp, payload.data.currency)
+        const { currency, amount, timestamp } = payload
 
-        if (entry && payload.data.amount < entry.amount) {
+        const entry = await this.storage.get(timestamp, currency)
+
+        if (entry && amount < entry.amount) {
             return
         }
 
-        await this.storage.set(
-            payload.timestamp,
-            { amount: payload.data.amount, payload },
-            payload.data.currency,
-        )
+        await this.storage.set(timestamp, { amount, payload }, currency)
 
-        const bucketsSize = await this.storage.bucketsLength(payload.data.currency)
+        const bucketsSize = await this.storage.bucketsLength(currency)
         if (bucketsSize > this.storage.capacity) {
             const clearTimestamp = new Date().valueOf() - this.storage.retention
-            await this.storage.removeMany(clearTimestamp, payload.data.currency)
+            await this.storage.removeMany(clearTimestamp, currency)
         }
     }
 

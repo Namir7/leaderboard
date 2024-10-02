@@ -3,13 +3,14 @@ import { RedisModule } from '../../packages/redis/redis.module.js'
 import { Messages } from '../message-broker/enums/messages.enum.js'
 import { MessageBrokerModule } from '../message-broker/message-broker.module.js'
 import { PlayersModule } from '../players/players.module.js'
+import { winMessage } from './factories/win-message.factory.js'
 import { LastWinsService } from './services/last-wins.service.js'
 import { TopActualWinsService } from './services/top-actual-wins.service.js'
 import { TopWinsService } from './services/top-wins.service.js'
 import { RedisQueueStorage } from './storages/redis.queue.storage.js'
 import { RedisSortedListStorage } from './storages/redis.sorted-list.storage.js'
 import { RedisTimeSeriesStorage } from './storages/redis.time-series.storage.js'
-import { WinMessage } from './types/win-payload.type.js'
+import { WinMessageRaw } from './types/win-payload.type.js'
 import { WinsController } from './wins.controller.js'
 
 export type WinsModule = {
@@ -65,13 +66,15 @@ export const winsModule = (deps: Deps): WinsModule => {
         config,
     })
 
-    messageBroker.broker.registerResolver<WinMessage>(
+    messageBroker.broker.registerResolver<WinMessageRaw>(
         consumeQueue,
         Messages.PLAYER_WIN,
-        async (payload: WinMessage) => {
-            await topWins.process(payload)
-            await lastWins.process(payload)
-            await topActualWins.process(payload)
+        async (raw: WinMessageRaw) => {
+            const message = winMessage(raw)
+
+            await topWins.process(message)
+            await lastWins.process(message)
+            await topActualWins.process(message)
         },
     )
 

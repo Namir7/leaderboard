@@ -8,7 +8,7 @@ export type WinResponseFactory = (payload: WinMessage) => Promise<WinResponse>
 export const winResponseFactory = (players: IPlayersClient) => async (
     payload: WinMessage,
 ): Promise<WinResponse> => {
-    const playerInfo = await players.getPlayer(payload.data.playerId)
+    const playerInfo = await players.getPlayer(payload.playerId)
     const playerName = obfuscate(playerInfo.nickname || playerInfo.email || playerInfo.phone)
 
     return {
@@ -16,10 +16,10 @@ export const winResponseFactory = (players: IPlayersClient) => async (
             name: playerName,
             avatarUrl: playerInfo.avatarUrl,
         },
-        game: payload.data.game,
+        game: payload.game,
         win: {
-            amount: payload.data.amount,
-            currency: payload.data.currency,
+            amount: payload.amount,
+            currency: payload.currency,
             timestamp: payload.timestamp,
         },
     }

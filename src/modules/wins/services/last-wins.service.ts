@@ -18,14 +18,13 @@ export class LastWinsService implements ProcessWinEvent {
     }
 
     async process(payload: WinMessage) {
-        const { currency } = payload.data
         const entry = { payload }
 
-        await this.storage.push(entry, currency)
-        const length = await this.storage.length(currency)
+        await this.storage.push(entry, payload.currency)
+        const length = await this.storage.length(payload.currency)
 
         if (length > this.storage.capacity) {
-            this.storage.pop(currency)
+            this.storage.pop(payload.currency)
         }
     }
 

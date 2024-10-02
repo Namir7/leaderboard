@@ -3,7 +3,8 @@ import { LoggerModule } from '../../packages/logger/logger.module.js'
 import { Messages } from '../message-broker/enums/messages.enum.js'
 import { MessageBrokerModule } from '../message-broker/message-broker.module.js'
 import { PlayersModule } from '../players/players.module.js'
-import { WinMessage } from '../wins/types/win-payload.type'
+import { winMessage } from '../wins/factories/win-message.factory.js'
+import { WinMessageRaw } from '../wins/types/win-payload.type'
 import { NotificationsService } from './notifications.service.js'
 
 export type NotificationsModule = {
@@ -30,11 +31,13 @@ export const notificationsModule = (deps: Deps): NotificationsModule => {
         publishExchanger,
     })
 
-    messageBroker.broker.registerResolver<WinMessage>(
+    messageBroker.broker.registerResolver<WinMessageRaw>(
         consumeQueue,
         Messages.PLAYER_WIN,
-        async (payload: WinMessage) => {
-            await service.handleMessage(payload)
+        async (raw: WinMessageRaw) => {
+            const message = winMessage(raw)
+
+            await service.handleMessage(message)
         },
     )
 
