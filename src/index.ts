@@ -1,20 +1,13 @@
 import { container } from './container.js'
 import { createServer } from './server.js'
 
-const {
-    config,
-    logger,
-    healthcheck,
-    wins,
-    messageBroker,
-} = container
+const { config, logger, healthcheck, wins, amqp } = container
 
 const bootstrap = async () => {
     const { host, port, nodeEnv } = config.app
 
     const healthController = healthcheck.controller
     const winsController = wins.controller
-    const { broker } = messageBroker
 
     const server = await createServer({
         nodeEnv,
@@ -25,8 +18,7 @@ const bootstrap = async () => {
 
     try {
         server.listen({ host, port })
-        await broker.connect(config.rmq)
-        await broker.listen()
+        await amqp.connection.connect(config.rmq)
 
         logger.instance.warn(`http-server listening on port ${port}`)
     } catch (error) {

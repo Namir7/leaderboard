@@ -1,5 +1,6 @@
 import { Axios } from 'axios'
 import { CheckHealth } from '../interfaces/healthcheck.interface'
+import { HealthStatus } from '../types/health.type'
 
 export class HttpHealth implements CheckHealth {
     private axios: Axios
@@ -14,14 +15,14 @@ export class HttpHealth implements CheckHealth {
             const { data } = await this.axios.get('/healthcheck')
             const { status, reason, details, serviceName = '-' } = data
             return {
-                status,
-                reason,
-                url,
-                details,
+                status: status as HealthStatus,
                 serviceName,
+                reason,
+                details,
+                url,
             }
         } catch (e) {
-            return { status: 'fail', reason: e.message, url, serviceName: '-' }
+            return { status: 'fail' as HealthStatus, reason: e.message, url, serviceName: '-' }
         }
     }
 }

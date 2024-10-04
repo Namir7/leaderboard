@@ -1,4 +1,4 @@
-import { NotificationsConfig } from '../../config/includes/notifications.config.js'
+import { Config } from '../../config/config.js'
 import { LoggerModule } from '../../packages/logger/logger.module.js'
 import { Messages } from '../message-broker/enums/messages.enum.js'
 import { MessageBrokerModule } from '../message-broker/message-broker.module.js'
@@ -12,27 +12,30 @@ export type NotificationsModule = {
 }
 
 type Deps = {
-    config: NotificationsConfig
-    consumeQueue: string
-    publishExchanger: string
+    config: Config
     logger: LoggerModule
     messageBroker: MessageBrokerModule
     players: PlayersModule
 }
 
-export const notificationsModule = (deps: Deps): NotificationsModule => {
-    const { consumeQueue, publishExchanger, logger, messageBroker, config, players } = deps
+export const notificationsModule = ({
+    config,
+    logger,
+    messageBroker,
+    players,
+}: Deps): NotificationsModule => {
+    const recipients = ['player', 'guest']
 
     const service = new NotificationsService({
-        recipients: config.recipients,
+        recipients,
         logger: logger.instance,
-        messageBroker: messageBroker.broker,
+        publisher: messageBroker.publisher,
         playersClient: players.client,
-        publishExchanger,
+        publishExchanger: config.messageBroker.notifications.name,
     })
 
-    messageBroker.broker.registerResolver<WinMessageRaw>(
-        consumeQueue,
+    messageBroker.consumer.registerResolver<WinMessageRaw>(
+        config.messageBroker.wins.name,
         Messages.PLAYER_WIN,
         async (raw: WinMessageRaw) => {
             const message = winMessage(raw)

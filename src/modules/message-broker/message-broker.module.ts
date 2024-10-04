@@ -1,23 +1,44 @@
+import { Config } from '../../config/config.js'
+import { AmqpModule } from '../../packages/amqp/amqp.module.js'
 import { LoggerModule } from '../../packages/logger/logger.module.js'
-import { MessageBroker } from './message-broker.js'
-import { AmpqExchanger, AmqpQueue } from './types/queue.type.js'
+import { EventEmitterModule } from '../event-emitter/event-emitter.module.js'
+import { MessagesConsumer } from './interfaces/consumer.interface.js'
+import { MessagesPublisher } from './interfaces/publisher.interface.js'
+import { MessageBrokerConsumer } from './messages-consumer.js'
+import { MessageBrokerPublisher } from './messages-publisher.js'
 
 export type MessageBrokerModule = {
-    broker: MessageBroker
+    publisher: MessagesPublisher
+    consumer: MessagesConsumer
 }
 
 type Deps = {
-    queues: AmqpQueue[]
-    exchangers: AmpqExchanger[]
+    amqp: AmqpModule
+    config: Config
     logger: LoggerModule
+    eventEmitter: EventEmitterModule
 }
 
 export const messageBrokerModule = ({
-    queues,
-    exchangers,
+    config,
     logger,
+    amqp,
+    eventEmitter,
 }: Deps): MessageBrokerModule => {
-    const broker = new MessageBroker({ queues, exchangers, logger: logger.instance })
+    const { queues, exchangers } = config.messageBroker
 
-    return { broker }
+    const consumer = new MessageBrokerConsumer({
+        queues,
+        amqp: amqp.connection,
+        logger: logger.instance,
+        eventEmitter: eventEmitter.emitter,
+    })
+    const publisher = new MessageBrokerPublisher({
+        exchangers,
+        amqp: amqp.connection,
+        logger: logger.instance,
+        eventEmitter: eventEmitter.emitter,
+    })
+
+    return { consumer, publisher }
 }

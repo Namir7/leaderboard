@@ -1,6 +1,6 @@
 import Redis from 'ioredis'
+import { Config } from '../../config/config.js'
 import { createRedisInstance } from './redis.js'
-import { RedisConfig } from '../../config/includes/redis.config.js'
 import { RedisService } from './redis.service.js'
 
 export type RedisModule = {
@@ -9,11 +9,11 @@ export type RedisModule = {
 }
 
 type Deps = {
-    config: RedisConfig
+    config: Config
 }
 
 export const redisModule = ({ config }: Deps): RedisModule => {
-    const instance = createRedisInstance(config)
+    const instance = createRedisInstance(config.redis)
     const service = new RedisService({ instance })
 
     return { instance, service }

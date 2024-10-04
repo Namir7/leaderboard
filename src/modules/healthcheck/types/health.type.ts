@@ -2,22 +2,17 @@ import { MemUsage } from '../../../utils/memory-usage'
 
 export type HealthStatus = 'fail' | 'ok' | 'check'
 
-// TODO: make same type - HealthInfo and HealthDepResponse
-export type HealthDepResponse = {
-    status: string
+type CommonInfo = {
+    status: HealthStatus
     name?: string
     serviceName?: string
+    lastChecked?: string
     reason?: string
-    url?: string
 }
 
-export type HealthInfo = {
-    serviceName: string
-    status: string
-    lastChecked: string
-    reason: string
-    details: {
-        memory: MemUsage
-        dependencies: HealthDepResponse[]
+export type HealthInfo = CommonInfo & {
+    details?: {
+        memory?: MemUsage
+        dependencies: CommonInfo[]
     }
 }

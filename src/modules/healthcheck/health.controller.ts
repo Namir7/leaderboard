@@ -14,8 +14,6 @@ export class HealthController {
     async getHealth() {
         const health = await this.health.getHealth()
 
-        console.log('health: ', JSON.stringify(health))
-
         return health
     }
 }

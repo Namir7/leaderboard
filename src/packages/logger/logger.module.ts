@@ -1,3 +1,4 @@
+import { Config } from '../../config/config.js'
 import { createLogger, Logger } from './logger.js'
 
 export type LoggerModule = {
@@ -5,13 +6,11 @@ export type LoggerModule = {
 }
 
 type Deps = {
-    config: {
-        level: string
-    }
+    config: Config
 }
 
-export const loggerModule = ({ config: loggerConfig }: Deps): LoggerModule => {
-    const instance = createLogger({ logLevel: loggerConfig.level })
+export const loggerModule = ({ config }: Deps): LoggerModule => {
+    const instance = createLogger({ logLevel: config.app.logLevel })
 
     return { instance }
 }

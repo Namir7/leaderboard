@@ -1,10 +1,11 @@
 import { Config, config } from './config/config.js'
-import { winsConfig } from './config/includes/wins.config.js'
-import { healthcheckModule, HealthcheckModule } from './modules/healthcheck/health.module.js'
+import { eventEmitterModule, EventEmitterModule } from './modules/event-emitter/event-emitter.module.js'
+import { healthModule, HealthModule } from './modules/healthcheck/health.module.js'
 import { messageBrokerModule, MessageBrokerModule } from './modules/message-broker/message-broker.module.js'
 import { notificationsModule, NotificationsModule } from './modules/notifications/notifications.module.js'
 import { playersModule, PlayersModule } from './modules/players/players.module.js'
 import { winsModule, WinsModule } from './modules/wins/wins.module.js'
+import { amqpModule, AmqpModule } from './packages/amqp/amqp.module.js'
 import { loggerModule, LoggerModule } from './packages/logger/logger.module.js'
 import { redisModule, RedisModule } from './packages/redis/redis.module.js'
 
@@ -12,46 +13,35 @@ type Container = {
     config: Config
     logger: LoggerModule
     redis: RedisModule
-    messageBroker: MessageBrokerModule
+    amqp: AmqpModule
+    eventEmitter: EventEmitterModule
 
-    healthcheck: HealthcheckModule
+    healthcheck: HealthModule
+    messageBroker: MessageBrokerModule
     players: PlayersModule
     notifications: NotificationsModule
     wins: WinsModule
 }
 
-const logger = loggerModule({ config: { level: config.app.logLevel } })
-const redis = redisModule({ config: config.redis })
-const messageBroker = messageBrokerModule({
-    queues: [config.messageBroker.wins],
-    exchangers: [config.messageBroker.notifications],
-    logger,
-})
+const logger = loggerModule({ config })
+const redis = redisModule({ config })
+const eventEmitter = eventEmitterModule()
+const amqp = amqpModule({ logger, eventEmitter })
 
-const healthcheck = healthcheckModule({ config: config.clients, messageBroker, redis })
-const players = playersModule({ logger, config: config.clients.users })
-const notifications = notificationsModule({
-    config: config.notifications,
-    consumeQueue: config.messageBroker.wins.name,
-    publishExchanger: config.messageBroker.notifications.name,
-    logger,
-    messageBroker,
-    players,
-})
-const wins = winsModule({
-    consumeQueue: config.messageBroker.wins.name,
-    config: winsConfig,
-    players,
-    redis,
-    messageBroker,
-})
+const healthcheck = healthModule({ config, amqp, redis })
+const messageBroker = messageBrokerModule({ config, amqp, logger, eventEmitter })
+const players = playersModule({ logger, config })
+const notifications = notificationsModule({ config, logger, messageBroker, players })
+const wins = winsModule({ config, players, redis, messageBroker })
 
 export const container: Container = {
     config,
     logger,
     redis,
-    messageBroker,
+    amqp,
+    eventEmitter,
 
+    messageBroker,
     healthcheck,
     players,
     notifications,

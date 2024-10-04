@@ -1,5 +1,6 @@
 import Redis from 'ioredis'
 import { CheckHealth } from '../interfaces/healthcheck.interface'
+import { HealthStatus } from '../types/health.type'
 
 type Container = {
     redis: Redis
@@ -15,7 +16,7 @@ export class RedisHealth implements CheckHealth {
     getHealth() {
         return {
             name: 'redis',
-            status: this.redis.status === 'ready' ? 'ok' : 'fail',
+            status: this.redis.status === 'ready' ? 'ok' : 'fail' as HealthStatus,
         }
     }
 }

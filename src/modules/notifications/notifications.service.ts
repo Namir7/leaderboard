@@ -1,6 +1,6 @@
 import { Logger } from '../../packages/logger/logger.js'
 import { Messages } from '../message-broker/enums/messages.enum.js'
-import { MessageBroker } from '../message-broker/message-broker.js'
+import { MessagesPublisher } from '../message-broker/interfaces/publisher.interface.js'
 import { IPlayersClient } from '../players/players.interface.js'
 import { winResponseFactory, WinResponseFactory } from '../wins/factories/win-response.factory.js'
 import { WinMessage } from '../wins/types/win-payload.type.js'
@@ -10,7 +10,7 @@ type Container = {
     recipients: string[]
     publishExchanger: string
     logger: Logger
-    messageBroker: MessageBroker
+    publisher: MessagesPublisher
     playersClient: IPlayersClient
 }
 
@@ -19,7 +19,7 @@ export class NotificationsService {
 
     private publishQueue: string
     private logger: Logger
-    private messageBroker: MessageBroker
+    private publisher: MessagesPublisher
     private recipients: string[]
 
     private response: WinResponseFactory
@@ -29,7 +29,7 @@ export class NotificationsService {
         this.recipients = container.recipients
 
         this.logger = container.logger
-        this.messageBroker = container.messageBroker
+        this.publisher = container.publisher
 
         this.response = winResponseFactory(container.playersClient)
     }
@@ -49,7 +49,7 @@ export class NotificationsService {
             },
         }
 
-        await this.messageBroker.sendMessage(this.publishQueue, this.routingKey, message)
+        await this.publisher.publish(this.publishQueue, this.routingKey, message)
 
         const recipientsStr = JSON.stringify(this.recipients)
         const msgStr = JSON.stringify(message)

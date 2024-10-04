@@ -1,6 +1,6 @@
 import { memoryUsage } from '../../utils/memory-usage.js'
 import { CheckHealth } from './interfaces/healthcheck.interface.js'
-import { HealthDepResponse, HealthInfo } from './types/health.type.js'
+import { HealthInfo, HealthStatus } from './types/health.type.js'
 
 type Container = {
     dependencies: {
@@ -30,7 +30,7 @@ export class HealthService {
         return {
             serviceName: 'win-event-consumer',
             lastChecked: new Date().toLocaleString(),
-            status,
+            status: status as HealthStatus,
             reason,
             details: {
                 memory: memoryUsage(),
@@ -39,11 +39,13 @@ export class HealthService {
         }
     }
 
+    /* eslint-disable-next-line class-methods-use-this */
     private getDepsStatus(statuses: string[]) {
         return ['fail', 'check', 'ok'].find(val => statuses.includes(val))
     }
 
-    private getDepsReason(responses: HealthDepResponse[]) {
+    /* eslint-disable-next-line class-methods-use-this */
+    private getDepsReason(responses: HealthInfo[]) {
         return responses.filter(dep => dep.status !== 'ok')
             .map(dep => `${dep.name} (${dep.status}): ${dep.reason}`)
             .join('; ')

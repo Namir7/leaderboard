@@ -1,32 +1,31 @@
-import { ClientsConfig } from '../../config/includes/clients.config.js'
+import { Config } from '../../config/config.js'
+import { AmqpModule } from '../../packages/amqp/amqp.module.js'
 import httpClient from '../../packages/http-client/axios.js'
 import { RedisModule } from '../../packages/redis/redis.module.js'
-import { MessageBrokerModule } from '../message-broker/message-broker.module.js'
 import { HealthController } from './health.controller.js'
 import { HealthService } from './health.service.js'
 import { AmqpHealth } from './strategies/amqp.health.js'
 import { HttpHealth } from './strategies/http.health.js'
 import { RedisHealth } from './strategies/redis.health.js'
 
-export type HealthcheckModule = {
+export type HealthModule = {
     controller: HealthController
 }
 
 type Deps = {
-    config: ClientsConfig
-    messageBroker: MessageBrokerModule
+    config: Config
+    amqp: AmqpModule
     redis: RedisModule
 }
 
-export const healthcheckModule = ({ config, messageBroker, redis }: Deps): HealthcheckModule => {
-    const usersHttpClient = httpClient(config.users)
-    // const gamesHttpClient = httpClient(config.games)
+export const healthModule = ({ config, redis, amqp }: Deps): HealthModule => {
+    const usersHttpClient = httpClient(config.clients.users)
 
     const health = new HealthService({
         dependencies: [
             {
                 name: 'rabbitmq',
-                instance: new AmqpHealth({ messageBroker: messageBroker.broker }),
+                instance: new AmqpHealth({ amqp: amqp.connection }),
             },
             {
                 name: 'redis',
@@ -36,7 +35,6 @@ export const healthcheckModule = ({ config, messageBroker, redis }: Deps): Healt
                 name: 'usersHealth',
                 instance: new HttpHealth(usersHttpClient),
             },
-            // { name: 'games', instance: new HttpHealthcheck(gamesHttpClient) },
         ],
     })
 

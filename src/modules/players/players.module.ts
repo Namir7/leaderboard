@@ -1,26 +1,26 @@
-import { PlayersClient } from './players.client.js'
+import { Config } from '../../config/config.js'
 import httpClient from '../../packages/http-client/axios.js'
 import { LoggerModule } from '../../packages/logger/logger.module'
-import { ExternalClientConfig } from '../../config/includes/clients.config.js'
-import { IPlayersClient } from './players.interface.js'
 import { PlayersClientMock } from './player.client.mock.js'
+import { PlayersClient } from './players.client.js'
+import { IPlayersClient } from './players.interface.js'
 
 export type PlayersModule = {
     client: IPlayersClient
 }
 
 type Deps = {
-    config: ExternalClientConfig
+    config: Config
     logger: LoggerModule
 }
 
 export const playersModule = ({ logger, config }: Deps): PlayersModule => {
     let client: IPlayersClient
 
-    if (config.mock) {
+    if (config.clients.users.mock) {
         client = new PlayersClientMock()
     } else {
-        const axios = httpClient(config)
+        const axios = httpClient(config.clients.users)
         client = new PlayersClient({ axios, logger: logger.instance })
     }
 

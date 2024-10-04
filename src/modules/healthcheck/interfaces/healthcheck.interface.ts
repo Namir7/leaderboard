@@ -1,5 +1,5 @@
-import { HealthDepResponse } from '../types/health.type'
+import { HealthInfo } from '../types/health.type'
 
 export interface CheckHealth {
-    getHealth(): Promise<HealthDepResponse> | HealthDepResponse
+    getHealth(): Promise<HealthInfo> | HealthInfo
 }

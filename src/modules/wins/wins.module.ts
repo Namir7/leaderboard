@@ -1,4 +1,4 @@
-import { WinsConfig } from '../../config/includes/wins.config.js'
+import { Config } from '../../config/config.js'
 import { RedisModule } from '../../packages/redis/redis.module.js'
 import { Messages } from '../message-broker/enums/messages.enum.js'
 import { MessageBrokerModule } from '../message-broker/message-broker.module.js'
@@ -21,34 +21,33 @@ export type WinsModule = {
 }
 
 type Deps = {
-    consumeQueue: string
-    config: WinsConfig
+    config: Config
     redis: RedisModule
     players: PlayersModule
     messageBroker: MessageBrokerModule
 }
 
 export const winsModule = (deps: Deps): WinsModule => {
-    const { consumeQueue, config, players, redis, messageBroker } = deps
+    const { config, players, redis, messageBroker } = deps
 
     const redisSortedListPrefix = new RedisSortedListStorage({
-        options: { capacity: config.topWins.capacity },
-        prefix: config.topWins.redisPrefix,
+        options: { capacity: config.wins.topWins.capacity },
+        prefix: config.wins.topWins.redisPrefix,
         redis: redis.instance,
     })
 
     const redisQueueStorage = new RedisQueueStorage({
-        options: { capacity: config.lastWins.capacity },
-        prefix: config.lastWins.redisPrefix,
+        options: { capacity: config.wins.lastWins.capacity },
+        prefix: config.wins.lastWins.redisPrefix,
         redis: redis.instance,
     })
 
     const redisTimeSeriesStorage = new RedisTimeSeriesStorage({
-        prefix: config.topActualWins.redisPrefix,
+        prefix: config.wins.topActualWins.redisPrefix,
         redis: redis.instance,
         options: {
-            retention: config.topActualWins.retention,
-            bucketSize: config.topActualWins.bucketSize,
+            retention: config.wins.topActualWins.retention,
+            bucketSize: config.wins.topActualWins.bucketSize,
         },
     })
 
@@ -63,11 +62,11 @@ export const winsModule = (deps: Deps): WinsModule => {
         topActualWins,
         // TODO: remove
         redis: redis.service,
-        config,
+        config: config.wins,
     })
 
-    messageBroker.broker.registerResolver<WinMessageRaw>(
-        consumeQueue,
+    messageBroker.consumer.registerResolver<WinMessageRaw>(
+        config.messageBroker.wins.name,
         Messages.PLAYER_WIN,
         async (raw: WinMessageRaw) => {
             const message = winMessage(raw)

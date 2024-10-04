@@ -3,6 +3,9 @@ import { AmpqExchanger, AmqpQueue } from '../../modules/message-broker/types/que
 export type QueuesConfig = {
     notifications: AmpqExchanger
     wins: AmqpQueue
+
+    queues: AmqpQueue[]
+    exchangers: AmpqExchanger[]
 }
 
 const notifications: AmpqExchanger = {
@@ -16,7 +19,18 @@ const wins: AmqpQueue = {
     opts: { durable: true },
 }
 
+const queues = [
+    wins,
+]
+
+const exchangers = [
+    notifications,
+]
+
 export const messageBrokerConfig: QueuesConfig = {
     notifications,
     wins,
+
+    queues,
+    exchangers,
 }

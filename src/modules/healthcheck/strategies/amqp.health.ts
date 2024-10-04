@@ -1,29 +1,22 @@
-import { MessageBroker } from '../../message-broker/message-broker'
+import { AmqpConnection } from '../../../packages/amqp/amqp-connection'
 import { CheckHealth } from '../interfaces/healthcheck.interface'
+import { HealthStatus } from '../types/health.type'
 
 type Container = {
-    /*
-        TOOD: по-хорошему класс MessageBroker
-        нужно разделить на три отдельных:
-        AmqpManager - который отвечает за коннект, реконнект
-        Consumer - для регистарции обработчиков messages с rmq
-        Publisher - для отправки сообщений
-
-        и здесь, как зависимость, подтягивать только AmqpManager
-    */
-    messageBroker: MessageBroker
+    amqp: AmqpConnection
 }
 
 export class AmqpHealth implements CheckHealth {
-    private messageBroker: MessageBroker
+    private amqp: AmqpConnection
 
     constructor(container: Container) {
-        this.messageBroker = container.messageBroker
+        this.amqp = container.amqp
     }
 
     getHealth() {
-        const { isConnected } = this.messageBroker
-
-        return { name: 'amqp', status: isConnected ? 'ok' : 'fail' }
+        return {
+            name: 'amqp',
+            status: this.amqp.isConnected ? 'ok' : 'fail' as HealthStatus,
+        }
     }
 }
