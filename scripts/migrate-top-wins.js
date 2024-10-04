@@ -41,13 +41,15 @@ const main = async () => {
             for (const entry of entries) {
                 if (i > capacity) break
 
+                const payload = formatMessage(entry)
+
                 await redis.zadd(
                     key,
                     'NX',
-                    entry.data.amount,
+                    payload.amount,
                     JSON.stringify({
-                        amount: entry.data.amount,
-                        payload: entry,
+                        amount: payload.amount,
+                        payload,
                     }),
                 )
 
@@ -61,14 +63,24 @@ const main = async () => {
         await rollback(redis)
         process.exit(1)
     }
+}
 
-    async function rollback(redis) {
-        const recorded = await redis.keys(redisPrefix + '*')
+async function rollback(redis) {
+    const recorded = await redis.keys(redisPrefix + '*')
 
-        for (const key of recorded) {
-            await redis.del(key)
-        }
+    for (const key of recorded) {
+        await redis.del(key)
     }
+}
+
+function formatMessage(raw) {
+    return {
+        playerId: raw.data.playerId,
+        amount: raw.data.amount,
+        currency: raw.data.currency,
+        game: raw.data.game,
+        timestamp: new Date(raw.timestamp).valueOf(),
+    } 
 }
 
 main()

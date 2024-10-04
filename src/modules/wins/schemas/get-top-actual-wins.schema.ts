@@ -1,7 +1,7 @@
 import { WinResponseSchema } from './shared.js'
 
 export const topActualWinsSchema = {
-    description: 'Get amount and timestamp of top wins for specified period',
+    description: 'Get top win for specified period',
     tags: ['wins'],
     params: {
         type: 'object',
