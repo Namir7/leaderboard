@@ -34,11 +34,6 @@ export class TopWinsService implements ProcessWinEvent {
 
         await this.storage.add(score, entry, currency)
         await this.storage.trim(0, this.storage.capacity, currency)
-
-        // const length = await this.storage.length(currency)
-        // if (length > this.storage.capacity) {
-        //     await this.storage.trim(0, this.storage.capacity, currency)
-        // }
     }
 
     async get(currency: string): Promise<Entry[]> {

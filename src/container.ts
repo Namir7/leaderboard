@@ -4,7 +4,6 @@ import { healthcheckModule, HealthcheckModule } from './modules/healthcheck/heal
 import { messageBrokerModule, MessageBrokerModule } from './modules/message-broker/message-broker.module.js'
 import { notificationsModule, NotificationsModule } from './modules/notifications/notifications.module.js'
 import { playersModule, PlayersModule } from './modules/players/players.module.js'
-import { winsManagerModule, WinsManagerModule } from './modules/wins-storage/wins-manager.module.js'
 import { winsModule, WinsModule } from './modules/wins/wins.module.js'
 import { loggerModule, LoggerModule } from './packages/logger/logger.module.js'
 import { redisModule, RedisModule } from './packages/redis/redis.module.js'
@@ -19,7 +18,6 @@ type Container = {
     players: PlayersModule
     notifications: NotificationsModule
     wins: WinsModule
-    winsManager: WinsManagerModule
 }
 
 const logger = loggerModule({ config: { level: config.app.logLevel } })
@@ -47,11 +45,6 @@ const wins = winsModule({
     redis,
     messageBroker,
 })
-const winsManager = winsManagerModule({
-    consumeQueue: config.messageBroker.wins.name,
-    dbConfig: config.db,
-    messageBroker,
-})
 
 export const container: Container = {
     config,
@@ -63,5 +56,4 @@ export const container: Container = {
     players,
     notifications,
     wins,
-    winsManager,
 }
