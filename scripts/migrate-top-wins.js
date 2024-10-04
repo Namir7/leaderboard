@@ -55,7 +55,10 @@ const main = async () => {
 
                 i++
             }
+
+            redis.zremrangebyrank(key, 0, -capacity + 1)
         }
+
         console.log('script ended successfully')
         process.exit(0)
     } catch (err) {
