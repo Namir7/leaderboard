@@ -54,6 +54,6 @@ export class NotificationsService {
         const recipientsStr = JSON.stringify(this.recipients)
         const msgStr = JSON.stringify(message)
 
-        this.logger.warn(`Sent notification for ${recipientsStr}. Message: ${msgStr}`)
+        this.logger.info(`Sent notification for ${recipientsStr}. Message: ${msgStr}`)
     }
 }

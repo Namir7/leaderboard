@@ -65,12 +65,12 @@ export class MessageBroker {
         //     await this.channel.assertExchange(name, type, opts)
         // }
 
-        this.logger.warn('Message broker Connected')
+        this.logger.info('Message broker Connected')
         this.isConnected = true
 
         this.connection.on('close', async () => {
             this.isConnected = false
-            this.logger.info('Amqp connection closed')
+            this.logger.warn('Amqp connection closed')
             await sleep(retryTimeout)
             await this.connect(config)
             await this.listen()
@@ -132,7 +132,7 @@ export class MessageBroker {
             try {
                 const payload = this.parseMessage(msg)
 
-                this.logger.warn(`Got message from rmq: ${JSON.stringify(payload)}`)
+                this.logger.info(`Got message from rmq: ${JSON.stringify(payload)}`)
                 const consumers = this.resolvers.filter(
                     consumer => consumer.eventName === payload.type && queue === consumer.queue,
                 )
