@@ -39,8 +39,8 @@ export const container: Container = {
     logger,
     redis,
     amqp,
-    eventEmitter,
 
+    eventEmitter,
     messageBroker,
     healthcheck,
     players,

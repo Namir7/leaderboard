@@ -24,18 +24,21 @@ export const notificationsModule = ({
     messageBroker,
     players,
 }: Deps): NotificationsModule => {
-    const recipients = ['player', 'guest']
+    const { recipients, minAmount } = config.notifications
+    const consumeQueue = config.messageBroker.wins.name
+    const publishExchanger = config.messageBroker.notifications.name
 
     const service = new NotificationsService({
         recipients,
+        minAmount,
+        publishExchanger,
         logger: logger.instance,
         publisher: messageBroker.publisher,
         playersClient: players.client,
-        publishExchanger: config.messageBroker.notifications.name,
     })
 
     messageBroker.consumer.registerResolver<WinMessageRaw>(
-        config.messageBroker.wins.name,
+        consumeQueue,
         Messages.PLAYER_WIN,
         async (raw: WinMessageRaw) => {
             const message = winMessage(raw)

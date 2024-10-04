@@ -12,21 +12,24 @@ type Container = {
     logger: Logger
     publisher: MessagesPublisher
     playersClient: IPlayersClient
+    minAmount: Record<string, number>
 }
 
 export class NotificationsService {
     private routingKey = 'role'
+    private recipients: string[]
+    private minAmount: Record<string, number>
 
     private publishQueue: string
     private logger: Logger
     private publisher: MessagesPublisher
-    private recipients: string[]
 
     private response: WinResponseFactory
 
     constructor(container: Container) {
         this.publishQueue = container.publishExchanger
         this.recipients = container.recipients
+        this.minAmount = container.minAmount
 
         this.logger = container.logger
         this.publisher = container.publisher
@@ -36,8 +39,11 @@ export class NotificationsService {
 
     async handleMessage(payload: WinMessage) {
         const win = await this.response(payload)
+        const threshold = this.threshold(payload.currency)
 
-        await this.sendNotification(win)
+        if (payload.amount > threshold) {
+            await this.sendNotification(win)
+        }
     }
 
     async sendNotification(win: WinResponse) {
@@ -55,5 +61,9 @@ export class NotificationsService {
         const msgStr = JSON.stringify(message)
 
         this.logger.info(`Sent notification for ${recipientsStr}. Message: ${msgStr}`)
+    }
+
+    private threshold(currency: string): number {
+        return this.minAmount[currency] || 0
     }
 }
