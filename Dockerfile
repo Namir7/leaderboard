@@ -19,6 +19,7 @@ RUN npm ci --omit=dev
 COPY --from=build ./app/dist .
 COPY ./version ./version
 COPY ./migrations ./migrations
+COPY ./scripts ./scripts
 COPY knexfile.cjs .
 # COPY ./seeds ./seeds
 # COPY ./schemas ./schemas
