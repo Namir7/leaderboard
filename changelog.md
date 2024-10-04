@@ -34,3 +34,6 @@
 
 ## [0.4.0]
 - Added pipeline stage, deploy script
+
+## [0.5.0] - 2024-10-04 (branch 41450e3a)
+- Use redis as storage
