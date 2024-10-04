@@ -12,7 +12,7 @@ const redisPrefix = process.env.REDIS_PREFIX || 'leaderboard_top_wins_'
 const redisHost = process.env.REDIS_HOST || '0.0.0.0'
 const redisPort = Number(process.env.REDIS_PORT) || 6379
 const redisUsername = process.env.REDIS_USERNAME
-const redisPassword = process.env.REDIS_USERNAME
+const redisPassword = process.env.REDIS_PASSWORD
 const redisDb = Number(process.env.REDIS_DB) || 0
 
 if (!file) {
