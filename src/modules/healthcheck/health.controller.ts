@@ -1,17 +1,21 @@
-import { HealthcheckService } from './healthcheck.service'
+import { HealthService } from './health.service'
 
 type Container = {
-    health: HealthcheckService
+    health: HealthService
 }
 
 export class HealthController {
-    private health: HealthcheckService
+    private health: HealthService
 
     constructor(container: Container) {
         this.health = container.health
     }
 
-    getHealth() {
-        return this.health.getHealth()
+    async getHealth() {
+        const health = await this.health.getHealth()
+
+        console.log('health: ', JSON.stringify(health))
+
+        return health
     }
 }

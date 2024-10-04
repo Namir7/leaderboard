@@ -30,7 +30,7 @@ const messageBroker = messageBrokerModule({
     logger,
 })
 
-const healthcheck = healthcheckModule({ config: config.clients })
+const healthcheck = healthcheckModule({ config: config.clients, messageBroker, redis })
 const players = playersModule({ logger, config: config.clients.users })
 const notifications = notificationsModule({
     config: config.notifications,

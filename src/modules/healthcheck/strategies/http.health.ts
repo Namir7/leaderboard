@@ -1,7 +1,7 @@
 import { Axios } from 'axios'
 import { CheckHealth } from '../interfaces/healthcheck.interface'
 
-export class HttpHealthcheck implements CheckHealth {
+export class HttpHealth implements CheckHealth {
     private axios: Axios
 
     constructor(axios: Axios) {

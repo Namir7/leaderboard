@@ -17,6 +17,8 @@ type Container = {
 }
 
 export class MessageBroker {
+    public isConnected: boolean = false
+
     private consumeQueues: string[] = []
     private publishExchangers: string[] = []
 
@@ -28,12 +30,12 @@ export class MessageBroker {
 
     // used only while bind queues ( inside connect )
     private _queues: AmqpQueue[]
-    private _exchangers: AmpqExchanger[]
+    // private _exchangers: AmpqExchanger[]
 
     constructor(container: Container) {
         this.logger = container.logger
         this._queues = container.queues
-        this._exchangers = container.exchangers
+        // this._exchangers = container.exchangers
 
         this.consumeQueues = container.queues.map(({ name }) => name)
         this.publishExchangers = container.exchangers.map(({ name }) => name)
@@ -58,14 +60,16 @@ export class MessageBroker {
             await this.channel.assertQueue(name, opts)
         }
 
-        /* eslint-disable-next-line */
-        for (const { name, type, opts } of this._exchangers) {
-            await this.channel.assertExchange(name, type, opts)
-        }
+        // /* eslint-disable-next-line */
+        // for (const { name, type, opts } of this._exchangers) {
+        //     await this.channel.assertExchange(name, type, opts)
+        // }
 
         this.logger.warn('Message broker Connected')
+        this.isConnected = true
 
         this.connection.on('close', async () => {
+            this.isConnected = false
             this.logger.info('Amqp connection closed')
             await sleep(retryTimeout)
             await this.connect(config)

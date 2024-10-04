@@ -1,4 +1,6 @@
+import { memoryUsage } from '../../utils/memory-usage.js'
 import { CheckHealth } from './interfaces/healthcheck.interface.js'
+import { HealthDepResponse, HealthInfo } from './types/health.type.js'
 
 type Container = {
     dependencies: {
@@ -7,21 +9,17 @@ type Container = {
     }[]
 }
 
-export class HealthcheckService implements CheckHealth {
+export class HealthService {
     private dependencies: {
         name: string
         instance: CheckHealth
     }[]
 
-    // usersHealth: CheckHealth
-    // gamesHealth: CheckHealth
-    // rabbitHealth: CheckHealth
-
     constructor(container: Container) {
         this.dependencies = container.dependencies
     }
 
-    async getHealth() {
+    async getHealth(): Promise<HealthInfo> {
         const dependencies = await Promise.all(this.dependencies.map(async ({ name, instance }) => ({
             name,
             ...await instance.getHealth(),
@@ -31,11 +29,11 @@ export class HealthcheckService implements CheckHealth {
         const reason = this.getDepsReason(dependencies)
         return {
             serviceName: 'win-event-consumer',
-            lastChecked: new Date(),
+            lastChecked: new Date().toLocaleString(),
             status,
             reason,
             details: {
-                memory: process.memoryUsage,
+                memory: memoryUsage(),
                 dependencies,
             },
         }
@@ -45,7 +43,7 @@ export class HealthcheckService implements CheckHealth {
         return ['fail', 'check', 'ok'].find(val => statuses.includes(val))
     }
 
-    private getDepsReason(responses: { name: string, status: string, reason: string }[]) {
+    private getDepsReason(responses: HealthDepResponse[]) {
         return responses.filter(dep => dep.status !== 'ok')
             .map(dep => `${dep.name} (${dep.status}): ${dep.reason}`)
             .join('; ')

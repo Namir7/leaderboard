@@ -1,3 +1,10 @@
+export type MemUsage = {
+    rss: string
+    heapTotal: string
+    heapUsed: string
+    external: string
+}
+
 const format = data => `${Math.round(data / 1024 / 1024 * 100) / 100} MB`
 
 export const memoryUsage = () => {
