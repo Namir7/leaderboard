@@ -37,3 +37,5 @@
 
 ## [0.5.0] - 2024-10-04 (branch 41450e3a)
 - Use redis as storage
+- Refactor rabbitmq. Change fanout to direct exchange and queues.
+- Incompatible version. Need update: scs, notify, users, games, bonus, money-io, fdw.
