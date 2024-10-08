@@ -1,6 +1,6 @@
 {
   "name": "win-event-consumer",
-  "version": "1.0.0",
+  "version": "0.5.0",
   "description": "",
   "main": "index.js",
   "type": "module",
@@ -10,8 +10,7 @@
     "build": "tsc -p .",
     "start": "NODE_ENV=prod node dist/index.js",
     "dev": "ts-node-esm -r dotenv/config src/index.ts",
-    "initdb": "npx knex migrate:latest --knexfile ./knexfile.cjs",
-    "dropdb": "npx knex migrate:rollback --knexfile ./knexfile.cjs"
+    "dev:watch": "NODE_ENV=development nodemon --esm -r dotenv/config --watch src src/index.ts"
   },
   "author": "Ganbarov",
   "license": "ISC",
@@ -21,8 +20,10 @@
     "@sinclair/typebox": "^0.25.9",
     "amqplib": "^0.10.3",
     "axios": "^0.27.2",
+    "eventemitter2": "^6.4.9",
     "fastify": "^4.5.2",
     "fastify-plugin": "^4.2.0",
+    "ioredis": "^5.4.1",
     "knex": "^2.4.2",
     "pg": "^8.7.3",
     "pino": "^8.1.0",
@@ -30,6 +31,8 @@
   },
   "devDependencies": {
     "@types/amqplib": "^0.8.2",
+    "@types/eventemitter2": "^4.1.0",
+    "@types/ioredis": "^5.0.0",
     "@types/node": "^18.7.9",
     "@typescript-eslint/eslint-plugin": "^5.33.1",
     "@typescript-eslint/parser": "^5.33.1",
