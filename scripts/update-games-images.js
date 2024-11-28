@@ -2,6 +2,7 @@
  * @description Update games images
  */
 import Redis from 'ioredis'
+import { randomUUID } from 'crypto'
 
 /**
  * @example "https://example.com"
@@ -26,6 +27,7 @@ const redisPassword = process.env.REDIS_PASSWORD
 const redisDb = Number(process.env.REDIS_DB) || 0
 
 const main = async () => {
+    console.log('Start script...')
     const redis = new Redis({
         host: redisHost,
         port: redisPort,
@@ -33,6 +35,12 @@ const main = async () => {
         password: redisPassword,
         db: redisDb,
     })
+
+    const backupId = await backup(redis, [
+        ...(await redis.keys(`${topWinsPrefix}*`)),
+        ...(await redis.keys(`${lastWinsPrefix}*`)),
+        ...(await redis.keys(`${topActualWinsPrefix}*`)),
+    ])
 
     const origin = new URL(url).origin
 
@@ -53,30 +61,40 @@ const main = async () => {
         },
     })
 
-    /* Top Wins */
-    const topWinsKeys = await redis.keys(`${topWinsPrefix}*`)
+    try {
+        /* Top Wins */
+        const topWinsKeys = await redis.keys(`${topWinsPrefix}*`)
+        console.log('Update top-wins: ', topWinsKeys)
 
-    for (const source of topWinsKeys) {
-        await updateSortedSet(redis, source, mapEntry)
+        for (const source of topWinsKeys) {
+            await updateSortedSet(redis, source, mapEntry)
+        }
+
+        /* Last Wins */
+        const lastWinsKeys = await redis.keys(`${lastWinsPrefix}*`)
+        console.log('Update last-wins: ', lastWinsKeys)
+
+        for (const source of lastWinsKeys) {
+            await updateList(redis, source, mapEntry)
+        }
+
+        /* Top Actual Wins */
+        const topActualWins = await redis.keys(`${topActualWinsPrefix}*`)
+        console.log('Update top-actual-wins: ', topActualWins)
+
+        for (const source of topActualWins) {
+            await updateSortedSet(redis, source, mapEntry)
+        }
+
+        await cleanupBackup(redis, backupId)
+        process.exit(0)
+    } catch (error) {
+        console.error(
+            `Error occured while running scirpt. Backup data saved with prefix: ${backupId}`,
+        )
+        console.error(error)
+        process.exit(1)
     }
-
-    /* Last Wins */
-
-    const lastWinsKeys = await redis.keys(`${lastWinsPrefix}*`)
-
-    for (const source of lastWinsKeys) {
-        await updateList(redis, source, mapEntry)
-    }
-
-    /* Top Actual Wins */
-
-    const topActualWins = await redis.keys(`${topActualWinsPrefix}*`)
-
-    for (const source of topActualWins) {
-        await updateSortedSet(redis, source, mapEntry)
-    }
-
-    process.exit(0)
 }
 
 function isValidAddress(value) {
@@ -120,6 +138,44 @@ async function updateList(redis, source, mapper) {
         const updated = mapper(entry)
 
         await redis.lpush(source, JSON.stringify(updated))
+    }
+}
+
+async function backup(redis, sources) {
+    const prefix = 'leaderbord_backup_' + new Date().valueOf() + '_'
+
+    const saveSortedSet = async key => {
+        await redis.zunionstore(prefix + key, 1, key)
+    }
+
+    // Из type = list только last-wins
+    // Ничего страшного, если не будет backup-a
+    const saveList = async key => {}
+
+    for (const key of sources) {
+        const type = await redis.type(key)
+
+        switch (type) {
+            case 'zset':
+                await saveSortedSet(key)
+                break
+
+            case 'list':
+                await saveList(key)
+                break
+            default:
+                throw new Error(`Backup type: ${key} not implemented`)
+        }
+    }
+
+    return prefix
+}
+
+async function cleanupBackup(redis, id) {
+    const backups = await redis.keys(`${id}*`)
+
+    for (const key of backups) {
+        await redis.del(key)
     }
 }
 
