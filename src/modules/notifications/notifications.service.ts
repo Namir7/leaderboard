@@ -2,7 +2,10 @@ import { Logger } from '../../packages/logger/logger.js'
 import { Messages } from '../message-broker/enums/messages.enum.js'
 import { MessagesPublisher } from '../message-broker/interfaces/publisher.interface.js'
 import { IPlayersClient } from '../players/players.interface.js'
-import { winResponseFactory, WinResponseFactory } from '../wins/factories/win-response.factory.js'
+import {
+    winResponseFactory,
+    WinResponseFactory,
+} from '../wins/factories/win-response.factory.js'
 import { WinMessage } from '../wins/types/win-payload.type.js'
 import { WinResponse } from '../wins/types/win-reponse.type.js'
 
@@ -55,12 +58,24 @@ export class NotificationsService {
             },
         }
 
-        await this.publisher.publish(this.publishQueue, this.routingKey, message)
+        try {
+            await this.publisher.publish(
+                this.publishQueue,
+                this.routingKey,
+                message,
+            )
+        } catch (error) {
+            this.logger.error(
+                `Error occured while publishing message: ${error}`,
+            )
+        }
 
         const recipientsStr = JSON.stringify(this.recipients)
         const msgStr = JSON.stringify(message)
 
-        this.logger.info(`Sent notification for ${recipientsStr}. Message: ${msgStr}`)
+        this.logger.info(
+            `Sent notification for ${recipientsStr}. Message: ${msgStr}`,
+        )
     }
 
     private threshold(currency: string): number {

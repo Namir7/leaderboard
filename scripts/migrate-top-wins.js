@@ -26,7 +26,7 @@ const main = async () => {
         const data = readFileSync(file, 'utf8')
         const winsMap = JSON.parse(data)
 
-        const redis = new Redis({
+        redis = new Redis({
             host: redisHost,
             port: redisPort,
             username: redisUsername,
