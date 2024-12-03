@@ -5,7 +5,7 @@ type Container = {
 }
 
 export class RedisService {
-    private instance: Redis
+    public instance: Redis
 
     constructor(container: Container) {
         this.instance = container.instance

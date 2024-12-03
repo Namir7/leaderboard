@@ -2,7 +2,6 @@
  * @description Update games images
  */
 import Redis from 'ioredis'
-import { randomUUID } from 'crypto'
 
 /**
  * @example "https://example.com"

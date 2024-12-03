@@ -1,19 +1,21 @@
 import { container } from './container.js'
 import { createServer } from './server.js'
 
-const { config, logger, healthcheck, wins, amqp } = container
+const { config, logger, healthcheck, wins, games, amqp } = container
 
 const bootstrap = async () => {
     const { host, port, nodeEnv } = config.app
 
     const healthController = healthcheck.controller
     const winsController = wins.controller
+    const gamesController = games.controller
 
     const server = await createServer({
         nodeEnv,
         logger: logger.instance,
         healthController,
         winsController,
+        gamesController,
     })
 
     try {
