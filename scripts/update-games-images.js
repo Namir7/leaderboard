@@ -7,7 +7,8 @@ import { randomUUID } from 'crypto'
 /**
  * @example "https://example.com"
  */
-const url = process.argv[2]
+const oldUrl = process.argv[2]
+const newUrl = process.argv[3]
 
 const topWinsPrefix =
     process.env.TOP_WINS_REDIS_PREFIX || 'leaderboard_top_wins_'
@@ -16,8 +17,12 @@ const lastWinsPrefix =
 const topActualWinsPrefix =
     process.env.TOP_ACTUAL_WINS_REDIS_PREFIX || 'leaderboard_top_recent_wins_'
 
-if (!url || !isValidAddress(url)) {
-    throw new Error(`Url Argument not passed or not valid: ${url}`)
+if (!oldUrl || !isValidAddress(oldUrl)) {
+    throw new Error(`Old url Argument not passed or not valid: ${oldUrl}`)
+}
+
+if (!newUrl || !isValidAddress(newUrl)) {
+    throw new Error(`Url Argument not passed or not valid: ${newUrl}`)
 }
 
 const redisHost = process.env.REDIS_HOST || '0.0.0.0'
@@ -42,7 +47,8 @@ const main = async () => {
         ...(await redis.keys(`${topActualWinsPrefix}*`)),
     ])
 
-    const origin = new URL(url).origin
+    const oldOrigin = new URL(oldUrl).origin
+    const newOrigin = new URL(newUrl).origin
 
     const mapEntry = entry => ({
         ...entry,
@@ -51,12 +57,14 @@ const main = async () => {
             game: {
                 ...entry.payload.game,
                 // Conditionally update
-                ...(!!entry.payload.game.imageUrl && {
-                    imageUrl: entry.payload.game.imageUrl.replace(
-                        new URL(entry.payload.game.imageUrl).origin,
-                        origin,
-                    ),
-                }),
+                ...(entry.payload.game.imageUrl &&
+                    new URL(entry.payload.game.imageUrl).origin ===
+                        oldOrigin && {
+                        imageUrl: entry.payload.game.imageUrl.replace(
+                            new URL(entry.payload.game.imageUrl).origin,
+                            newOrigin,
+                        ),
+                    }),
             },
         },
     })
