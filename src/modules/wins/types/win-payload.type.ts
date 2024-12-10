@@ -1,15 +1,10 @@
+import { TGame } from '../../games/types/game.type'
+
 export type WinMessageRaw = {
     type: 'playerWin'
     data: {
         playerId: string
-        game: {
-            id: string
-            name: string
-            provider: string
-            imageUrl: string
-            type: string
-            isSlot: boolean
-        }
+        game: TGame
         sessionId: string
         transactionId: string
         amount: number
@@ -22,13 +17,6 @@ export type WinMessage = {
     playerId: string
     amount: number
     currency: string
-    game: {
-        id: string
-        name: string
-        provider: string
-        imageUrl: string
-        type: string
-        isSlot: boolean
-    }
+    game: TGame
     timestamp: number
 }

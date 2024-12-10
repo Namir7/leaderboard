@@ -32,7 +32,7 @@ const topWins = {
 }
 
 const lastWins = {
-    redisPrefix: process.env.TOP_WINS_REDIS_PREFIX || lastWinsPrefixDefault,
+    redisPrefix: process.env.LAST_WINS_REDIS_PREFIX || lastWinsPrefixDefault,
     capacity: Number(process.env.LAST_WINS_CAPACITY) || 10,
 }
 
